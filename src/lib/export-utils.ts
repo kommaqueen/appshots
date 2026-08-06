@@ -404,6 +404,199 @@ const parseFrameRadius = (radius: string): [number, number] => {
   return [xPct, yPct];
 };
 
+// --- Desktop (macOS window) export helpers ---
+// Mirrors the title bar proportions in DeviceFrame/TitleBar.tsx (height 6%,
+// padding-left 3%, dot diameter 1.6%, gap 1.4% — all relative to frame width,
+// except height which is relative to frame height) so preview and export match.
+
+const TITLE_BAR_HEIGHT_PCT = 0.06;
+const TRAFFIC_LIGHT_COLORS = ["#FF5F57", "#FFBD2E", "#28C840"];
+
+/**
+ * Render the flat macOS window (title bar, traffic lights, screenshot) to an
+ * offscreen canvas. Reused for both flat placement and perspective-tilted
+ * placement (desktop windows have no "thickness" to extrude, so there is no
+ * slice loop like the phone/tablet 3D path).
+ */
+const renderDesktopWindowToOffscreen = async (
+  deviceWidthPx: number,
+  deviceHeightPx: number,
+  frameRadius: number,
+  selectedColor: DeviceColor,
+  screenshotSrc: string | null,
+  titleBarVisible: boolean,
+): Promise<HTMLCanvasElement> => {
+  const offscreen = document.createElement("canvas");
+  offscreen.width = Math.ceil(deviceWidthPx);
+  offscreen.height = Math.ceil(deviceHeightPx);
+  const ctx = offscreen.getContext("2d")!;
+
+  const titleBarHeight = titleBarVisible
+    ? deviceHeightPx * TITLE_BAR_HEIGHT_PCT
+    : 0;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(0, 0, deviceWidthPx, deviceHeightPx, frameRadius);
+  ctx.clip();
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, deviceWidthPx, deviceHeightPx);
+
+  if (screenshotSrc) {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    await new Promise<void>((resolve) => {
+      img.onload = () => {
+        ctx.drawImage(
+          img,
+          0,
+          titleBarHeight,
+          deviceWidthPx,
+          deviceHeightPx - titleBarHeight,
+        );
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = screenshotSrc;
+    });
+  }
+
+  if (titleBarVisible) {
+    ctx.fillStyle = selectedColor.frame;
+    ctx.fillRect(0, 0, deviceWidthPx, titleBarHeight);
+
+    const dotDiameter = deviceWidthPx * 0.016;
+    const dotRadius = dotDiameter / 2;
+    const dotGap = deviceWidthPx * 0.014;
+    const paddingLeft = deviceWidthPx * 0.03;
+    const dotY = titleBarHeight / 2;
+    TRAFFIC_LIGHT_COLORS.forEach((color, i) => {
+      const dotCenterX = paddingLeft + dotRadius + i * (dotDiameter + dotGap);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(dotCenterX, dotY, dotRadius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.roundRect(0.5, 0.5, deviceWidthPx - 1, deviceHeightPx - 1, frameRadius);
+  ctx.strokeStyle = "rgba(0,0,0,0.15)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  return offscreen;
+};
+
+/**
+ * Draw a desktop (macOS window) device instance — flat placement, or a
+ * perspective tilt (via the same projection helpers as the phone/tablet 3D
+ * path, but with z=0 since there's no extrusion) when style is "3d".
+ */
+const drawDesktopWindow = async (
+  ctx: CanvasRenderingContext2D,
+  device: DeviceInstance,
+  selectedColor: DeviceColor,
+  scaleX: number,
+  deviceX: number,
+  deviceY: number,
+  deviceWidthPx: number,
+  deviceHeightPx: number,
+  frameRadius: number,
+) => {
+  const offscreen = await renderDesktopWindowToOffscreen(
+    deviceWidthPx,
+    deviceHeightPx,
+    frameRadius,
+    selectedColor,
+    device.screenshotSrc,
+    device.titleBarVisible,
+  );
+
+  if (device.style === "3d") {
+    const rotYDeg = device.rotateY ?? -15;
+    const rotXDeg = device.rotateX ?? 5;
+    const ryRad = (rotYDeg * Math.PI) / 180;
+    const rxRad = (rotXDeg * Math.PI) / 180;
+    const perspective = 1200 * scaleX;
+    const halfW = deviceWidthPx / 2;
+    const halfH = deviceHeightPx / 2;
+    const deviceCenterX = deviceX + halfW;
+    const deviceCenterY = deviceY + halfH;
+
+    if (device.shadow?.enabled) {
+      ctx.save();
+      ctx.shadowColor = device.shadow.color;
+      ctx.shadowBlur = device.shadow.blur * scaleX;
+      ctx.shadowOffsetX = device.shadow.offsetX * scaleX;
+      ctx.shadowOffsetY = device.shadow.offsetY * scaleX;
+      ctx.fillStyle = "rgba(0,0,0,0.01)";
+      traceProjectedRoundedRect(
+        ctx,
+        halfW,
+        halfH,
+        frameRadius,
+        0,
+        ryRad,
+        rxRad,
+        perspective,
+        deviceCenterX,
+        deviceCenterY,
+      );
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    traceProjectedRoundedRect(
+      ctx,
+      halfW,
+      halfH,
+      frameRadius,
+      0,
+      ryRad,
+      rxRad,
+      perspective,
+      deviceCenterX,
+      deviceCenterY,
+    );
+    ctx.clip();
+    const corners = getProjectedCorners(
+      halfW,
+      halfH,
+      0,
+      ryRad,
+      rxRad,
+      perspective,
+      deviceCenterX,
+      deviceCenterY,
+    );
+    drawPerspectiveImage(ctx, offscreen, corners, 40, 60);
+    ctx.restore();
+    return;
+  }
+
+  ctx.save();
+  const deviceCenterX = deviceX + deviceWidthPx / 2;
+  const deviceCenterY = deviceY + deviceHeightPx / 2;
+  ctx.translate(deviceCenterX, deviceCenterY);
+  ctx.rotate((device.rotation * Math.PI) / 180);
+  ctx.translate(-deviceCenterX, -deviceCenterY);
+
+  if (device.shadow?.enabled) {
+    ctx.shadowColor = device.shadow.color;
+    ctx.shadowBlur = device.shadow.blur * scaleX;
+    ctx.shadowOffsetX = device.shadow.offsetX * scaleX;
+    ctx.shadowOffsetY = device.shadow.offsetY * scaleX;
+  }
+
+  ctx.drawImage(offscreen, deviceX, deviceY, deviceWidthPx, deviceHeightPx);
+  ctx.restore();
+};
+
 const drawDeviceInstance = async (
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
@@ -428,6 +621,21 @@ const drawDeviceInstance = async (
   const frameRadius = Math.min(cornerRadiusX, cornerRadiusY);
   const bezelThickness = deviceWidthPx * 0.012;
   const isSamsungDevice = selectedDevice.id.startsWith("samsung-");
+
+  if (selectedDevice.kind === "desktop") {
+    await drawDesktopWindow(
+      ctx,
+      device,
+      selectedColor,
+      scaleX,
+      deviceX,
+      deviceY,
+      deviceWidthPx,
+      deviceHeightPx,
+      frameRadius,
+    );
+    return;
+  }
 
   if (device.style === "3d") {
     const rotYDeg = device.rotateY ?? -15;

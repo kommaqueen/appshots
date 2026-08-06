@@ -8,7 +8,9 @@ import type { DeviceInstance, Screenshot, ShadowConfig } from "../../types";
 import { SidebarSection } from "./SidebarSection";
 import { RangeSlider } from "./RangeSlider";
 import { ShadowControls } from "./ShadowControls";
+import { Toggle } from "./Toggle";
 import { SLIDER_RANGES, STYLES } from "./constants";
+import { getDeviceSpecById } from "../../lib/device-instances";
 
 interface LayoutSectionProps {
   /** Active device data */
@@ -53,6 +55,7 @@ export const LayoutSection = ({
   };
 
   const is3D = device.style === "3d";
+  const isDesktop = getDeviceSpecById(device.deviceId).kind === "desktop";
 
   return (
     <SidebarSection title="Layout">
@@ -77,6 +80,14 @@ export const LayoutSection = ({
             </button>
           </div>
         </div>
+
+        {isDesktop && (
+          <Toggle
+            label="Title Bar"
+            enabled={device.titleBarVisible}
+            onChange={(enabled) => onUpdateDevice({ titleBarVisible: enabled })}
+          />
+        )}
 
         <RangeSlider
           label="Device Size"

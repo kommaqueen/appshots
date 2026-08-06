@@ -66,6 +66,7 @@ export const createDeviceInstance = (
     style: overrides.style ?? "flat",
     rotateY: overrides.rotateY ?? -15,
     rotateX: overrides.rotateX ?? 5,
+    titleBarVisible: overrides.titleBarVisible ?? true,
   };
 };
 
@@ -124,6 +125,10 @@ export const ensureDeviceInstances = (
               typeof device.rotateY === "number" ? device.rotateY : undefined,
             rotateX:
               typeof device.rotateX === "number" ? device.rotateX : undefined,
+            titleBarVisible:
+              typeof device.titleBarVisible === "boolean"
+                ? device.titleBarVisible
+                : undefined,
           }),
         )
     : [];

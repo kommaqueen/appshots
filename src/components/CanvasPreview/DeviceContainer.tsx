@@ -41,9 +41,15 @@ export const DeviceContainer = ({
   isInteractive,
   onMouseDown,
 }: DeviceContainerProps) => {
-  const is3D = device.style === "3d";
   const selectedDevice = getDeviceSpecById(device.deviceId);
   const selectedColor = getDeviceColorById(selectedDevice.id, device.colorId);
+  const is3D = device.style === "3d";
+  // Desktop windows have no physical "thickness" to extrude, so they always
+  // render the flat frame — the perspective/rotateY/rotateX transform below
+  // still applies a tilt when 3D style is enabled, it just skips the
+  // slice-extrusion effect that simulates a phone's rounded edge depth.
+  const isDesktop = selectedDevice.kind === "desktop";
+  const useSliceExtrusion = is3D && !isDesktop;
 
   return (
     <div
@@ -78,7 +84,7 @@ export const DeviceContainer = ({
               }
         }
       >
-        {is3D ? (
+        {useSliceExtrusion ? (
           <DeviceFrame3D
             device={device}
             selectedDevice={selectedDevice}

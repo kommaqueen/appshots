@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import type { DeviceInstance } from "../../types";
+import { getDeviceSpecById } from "../../lib/device-instances";
 
 interface PositionPresetsProps {
   device: DeviceInstance;
@@ -61,6 +62,73 @@ const DeviceIcon = ({
     </div>
   );
 };
+
+/**
+ * Window icon component for desktop preset thumbnails (16:10 landscape,
+ * unlike the tall/narrow DeviceIcon used for phones and tablets)
+ */
+const DesktopWindowIcon = ({
+  scale = 60,
+  rotateY = 0,
+  is3D = false,
+}: {
+  scale?: number;
+  rotateY?: number;
+  is3D?: boolean;
+}) => {
+  const width = (scale / 100) * 34;
+
+  return (
+    <div
+      className="w-8 h-10 flex items-center justify-center"
+      style={{ perspective: is3D ? "100px" : undefined }}
+    >
+      <div
+        className="border-2 border-zinc-500 rounded-sm"
+        style={{
+          width: `${width}px`,
+          height: `${width * 0.625}px`,
+          transform: is3D ? `rotateY(${rotateY}deg) rotateX(5deg)` : undefined,
+          transformStyle: is3D ? "preserve-3d" : undefined,
+        }}
+      />
+    </div>
+  );
+};
+
+const DESKTOP_PRESETS: Preset[] = [
+  {
+    id: "desktop-centered",
+    label: "Centered",
+    icon: <DesktopWindowIcon scale={70} />,
+    settings: { scale: 78, y: 42, rotation: 0, style: "flat" },
+  },
+  {
+    id: "desktop-bleed-bottom",
+    label: "Bleed Bottom",
+    icon: <DesktopWindowIcon scale={90} />,
+    settings: { scale: 92, y: 55, rotation: 0, style: "flat" },
+  },
+  {
+    id: "desktop-float",
+    label: "Float Center",
+    icon: <DesktopWindowIcon scale={55} />,
+    settings: { scale: 65, y: 35, rotation: 0, style: "flat" },
+  },
+  {
+    id: "desktop-tilted",
+    label: "Tilted",
+    icon: <DesktopWindowIcon is3D rotateY={-18} scale={65} />,
+    settings: {
+      scale: 75,
+      y: 40,
+      rotation: 0,
+      style: "3d",
+      rotateY: -18,
+      rotateX: 8,
+    },
+  },
+];
 
 const PRESETS: Preset[] = [
   {
@@ -164,9 +232,12 @@ export const PositionPresets = ({
 }: PositionPresetsProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
 
+  const isDesktop = getDeviceSpecById(device.deviceId).kind === "desktop";
+  const activePresets = isDesktop ? DESKTOP_PRESETS : PRESETS;
+
   // Determine active preset based on current settings
   const getActivePreset = (): string | null => {
-    for (const preset of PRESETS) {
+    for (const preset of activePresets) {
       const { settings } = preset;
       const matches =
         device.scale === settings.scale &&
@@ -203,7 +274,7 @@ export const PositionPresets = ({
       {isExpanded && (
         <div className="px-4 pb-4">
           <div className="grid grid-cols-4 gap-2">
-            {PRESETS.map((preset) => {
+            {activePresets.map((preset) => {
               const isActive = activePreset === preset.id;
               return (
                 <button

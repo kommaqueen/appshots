@@ -19,6 +19,7 @@ import { getFrameBackground } from "./utils";
 import { ScreenContent } from "./ScreenContent";
 import { CameraElement } from "./CameraElements";
 import { IPhoneButtons, SamsungButtons } from "./DeviceButtons";
+import { TitleBar } from "./TitleBar";
 
 interface DeviceFrameProps {
   /** Device instance data containing the image and metadata */
@@ -47,6 +48,7 @@ export const DeviceFrame = ({
   selectedColor,
 }: DeviceFrameProps) => {
   // Device type detection
+  const isDesktop = selectedDevice.kind === "desktop";
   const isSamsungDevice = selectedDevice.id.startsWith("samsung-");
   const isSamsungTablet = selectedDevice.id.includes("tab");
 
@@ -70,6 +72,32 @@ export const DeviceFrame = ({
     }),
     [selectedDevice.frameRadius.inner],
   );
+
+  // macOS window chrome — title bar with traffic lights, no bezel/buttons
+  const desktopFrameStyle = useMemo(
+    () => ({
+      aspectRatio: `${selectedDevice.width} / ${selectedDevice.height}`,
+      borderRadius: selectedDevice.frameRadius.outer,
+      boxShadow: SHADOWS.frame,
+      border: "1px solid rgba(0,0,0,0.15)",
+      overflow: "hidden" as const,
+      display: "flex" as const,
+      flexDirection: "column" as const,
+      background: "#000",
+    }),
+    [selectedDevice],
+  );
+
+  if (isDesktop) {
+    return (
+      <div className="relative w-full shadow-2xl" style={desktopFrameStyle}>
+        {device.titleBarVisible && <TitleBar color={selectedColor} />}
+        <div className="relative w-full flex-1 overflow-hidden">
+          <ScreenContent screenshotSrc={device.screenshotSrc} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full shadow-2xl" style={frameStyle}>

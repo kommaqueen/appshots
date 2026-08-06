@@ -18,6 +18,25 @@ describe("createDeviceInstance", () => {
     expect(device.rotateY).toBe(-15);
     expect(device.rotateX).toBe(5);
     expect(device.shadow).toEqual(DEFAULT_DEVICE_SHADOW);
+    expect(device.titleBarVisible).toBe(true);
+  });
+
+  it("resolves sensible defaults for the desktop macOS window device", () => {
+    const device = createDeviceInstance({ deviceId: "macos-window" });
+
+    expect(device.deviceId).toBe("macos-window");
+    expect(device.colorId).toBe("light");
+    expect(device.screenshotSrc).toBeNull();
+    expect(device.titleBarVisible).toBe(true);
+  });
+
+  it("allows the title bar to be hidden", () => {
+    const device = createDeviceInstance({
+      deviceId: "macos-window",
+      titleBarVisible: false,
+    });
+
+    expect(device.titleBarVisible).toBe(false);
   });
 });
 
@@ -78,10 +97,11 @@ describe("ensureDeviceInstances", () => {
         },
         {
           id: "device-b",
-          deviceId: "samsung-galaxy-s24-ultra",
-          colorId: "titanium-black",
+          deviceId: "macos-window",
+          colorId: "dark",
           x: 70,
           y: 28,
+          titleBarVisible: false,
         },
       ],
       activeDeviceId: "missing-device",
@@ -97,10 +117,11 @@ describe("ensureDeviceInstances", () => {
     });
     expect(devices[1]).toMatchObject({
       id: "device-b",
-      deviceId: "samsung-galaxy-s24-ultra",
-      colorId: "titanium-black",
+      deviceId: "macos-window",
+      colorId: "dark",
       x: 70,
       y: 28,
+      titleBarVisible: false,
     });
     expect(activeDeviceId).toBe("device-a");
   });

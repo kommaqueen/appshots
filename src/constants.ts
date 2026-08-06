@@ -6,6 +6,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "iphone-15-pro-max",
     label: "iPhone 15 Pro Max",
+    kind: "phone",
     width: 1290,
     height: 2796,
     screenInset: { top: 20, right: 20, bottom: 20, left: 20 },
@@ -48,6 +49,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "iphone-15-pro",
     label: "iPhone 15 Pro",
+    kind: "phone",
     width: 1179,
     height: 2556,
     screenInset: { top: 18, right: 18, bottom: 18, left: 18 },
@@ -90,6 +92,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "iphone-14",
     label: "iPhone 14",
+    kind: "phone",
     width: 1170,
     height: 2532,
     screenInset: { top: 18, right: 18, bottom: 18, left: 18 },
@@ -132,6 +135,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "ipad-pro-12-9",
     label: 'iPad Pro 12.9"',
+    kind: "tablet",
     width: 2048,
     height: 2732,
     screenInset: { top: 40, right: 40, bottom: 40, left: 40 },
@@ -167,6 +171,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "samsung-galaxy-s24-ultra",
     label: "Samsung Galaxy S24 Ultra",
+    kind: "phone",
     width: 1440,
     height: 3120,
     screenInset: { top: 16, right: 16, bottom: 16, left: 16 },
@@ -209,6 +214,7 @@ export const devices: DeviceSpec[] = [
   {
     id: "samsung-galaxy-tab-s9",
     label: "Samsung Galaxy Tab S9",
+    kind: "tablet",
     width: 1600,
     height: 2560,
     screenInset: { top: 35, right: 35, bottom: 35, left: 35 },
@@ -234,6 +240,35 @@ export const devices: DeviceSpec[] = [
       },
     ],
   },
+  {
+    id: "macos-window",
+    label: "macOS Window",
+    kind: "desktop",
+    width: 1600,
+    height: 1000,
+    screenInset: { top: 0, right: 0, bottom: 0, left: 0 },
+    cornerRadius: 12,
+    frameRadius: { outer: "1%/1.6%", inner: "0%/0%" },
+    notchWidth: 0,
+    notchHeight: 0,
+    hasIsland: false,
+    colors: [
+      // `frame` is repurposed here as the title bar background color
+      // (macOS windows have no metal bezel like a phone/tablet frame).
+      {
+        id: "light",
+        label: "Light Titlebar",
+        frame: "#E8E8E8",
+        screen: "#000",
+      },
+      {
+        id: "dark",
+        label: "Dark Titlebar",
+        frame: "#2C2C2E",
+        screen: "#000",
+      },
+    ],
+  },
 ];
 
 export const gradientPresets: GradientPreset[] = [
@@ -249,15 +284,57 @@ export const exportSizes: ExportSize[] = [
   {
     id: "6.7",
     label: "6.7 inch (iPhone 13/12 Pro Max)",
+    category: "mobile",
     width: 1284,
     height: 2778,
   },
   {
     id: "6.5",
     label: "6.5 inch (iPhone 11 Pro Max)",
+    category: "mobile",
     width: 1242,
     height: 2688,
   },
-  { id: "5.5", label: "5.5 inch (iPhone 8 Plus)", width: 1242, height: 2208 },
-  { id: "ipad", label: "12.9 inch (iPad Pro)", width: 2048, height: 2732 },
+  {
+    id: "5.5",
+    label: "5.5 inch (iPhone 8 Plus)",
+    category: "mobile",
+    width: 1242,
+    height: 2208,
+  },
+  {
+    id: "ipad",
+    label: "12.9 inch (iPad Pro)",
+    category: "mobile",
+    width: 2048,
+    height: 2732,
+  },
+  {
+    id: "mac-2880x1800",
+    label: "Mac 2880 x 1800 (max resolution)",
+    category: "desktop",
+    width: 2880,
+    height: 1800,
+  },
+  {
+    id: "mac-2560x1600",
+    label: "Mac 2560 x 1600",
+    category: "desktop",
+    width: 2560,
+    height: 1600,
+  },
+  {
+    id: "mac-1440x900",
+    label: "Mac 1440 x 900",
+    category: "desktop",
+    width: 1440,
+    height: 900,
+  },
+  {
+    id: "mac-1280x800",
+    label: "Mac 1280 x 800 (minimum)",
+    category: "desktop",
+    width: 1280,
+    height: 800,
+  },
 ];

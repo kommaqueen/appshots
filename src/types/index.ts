@@ -14,9 +14,12 @@ export type ShadowConfig = {
   offsetY: number;
 };
 
+export type DeviceKind = "phone" | "tablet" | "desktop";
+
 export type DeviceSpec = {
   id: string;
   label: string;
+  kind: DeviceKind;
   width: number;
   height: number;
   screenInset: {
@@ -70,6 +73,8 @@ export type DeviceInstance = {
   style: DeviceStyle;
   rotateY: number;
   rotateX: number;
+  /** Whether the title bar (traffic lights) is shown — desktop devices only */
+  titleBarVisible: boolean;
 };
 
 export type Screenshot = {
@@ -98,9 +103,12 @@ export type SelectedElement = {
   id?: string;
 };
 
+export type ExportPlatform = "mobile" | "desktop";
+
 export type ExportSize = {
   id: string;
   label: string;
+  category: ExportPlatform;
   width: number;
   height: number;
 };

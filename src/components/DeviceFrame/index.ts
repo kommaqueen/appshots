@@ -37,6 +37,7 @@ export {
   PunchHoleCamera,
 } from "./CameraElements";
 export { DeviceButton, IPhoneButtons, SamsungButtons } from "./DeviceButtons";
+export { TitleBar } from "./TitleBar";
 
 // Utilities and constants
 export { SHADOWS } from "./constants";

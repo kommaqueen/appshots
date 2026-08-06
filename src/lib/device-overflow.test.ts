@@ -21,6 +21,16 @@ describe("isDeviceVisibleInScreenshot", () => {
     expect(isDeviceVisibleInScreenshot(device, 130)).toBe(true);
     expect(isDeviceVisibleInScreenshot(device, 180)).toBe(false);
   });
+
+  it("handles a wide-scale desktop window without breaking the visibility math", () => {
+    const device = createDeviceInstance({
+      deviceId: "macos-window",
+      scale: 92,
+    });
+
+    expect(isDeviceVisibleInScreenshot(device, 50)).toBe(true);
+    expect(isDeviceVisibleInScreenshot(device, 200)).toBe(false);
+  });
 });
 
 describe("getRenderableDevicesForScreenshot", () => {
