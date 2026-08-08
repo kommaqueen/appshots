@@ -25,6 +25,9 @@ export const OverlayImageProperties = ({
   onShadowColorChange,
   onShadowBlurChange,
   onShadowOffsetYChange,
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
 }: OverlayImagePropertiesProps) => (
   <div className={STYLES.propertiesPanel}>
     <RangeSlider
@@ -77,6 +80,9 @@ export const OverlayImageProperties = ({
       onColorChange={onShadowColorChange}
       onBlurChange={onShadowBlurChange}
       onOffsetYChange={onShadowOffsetYChange}
+      savedColors={savedColors}
+      onSaveColor={onSaveColor}
+      onRemoveColor={onRemoveColor}
     />
   </div>
 );

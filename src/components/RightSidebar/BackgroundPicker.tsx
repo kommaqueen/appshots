@@ -5,6 +5,7 @@
  */
 
 import type { Screenshot, GradientPreset } from "../../types";
+import { SavedColorSwatches } from "./SavedColorSwatches";
 import { STYLES } from "./constants";
 
 interface BackgroundPickerProps {
@@ -14,6 +15,12 @@ interface BackgroundPickerProps {
   gradientPresets: GradientPreset[];
   /** Update screenshot handler */
   onUpdateScreenshot: (updates: Partial<Screenshot>) => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }
 
 /**
@@ -27,6 +34,9 @@ export const BackgroundPicker = ({
   screenshot,
   gradientPresets,
   onUpdateScreenshot,
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
 }: BackgroundPickerProps) => (
   <div>
     <label className="block text-xs text-gray-400 mb-1">Background</label>
@@ -57,14 +67,23 @@ export const BackgroundPicker = ({
 
       {/* Color picker or gradient presets */}
       {screenshot.backgroundMode === "solid" ? (
-        <input
-          type="color"
-          value={screenshot.backgroundColor}
-          onChange={(e) =>
-            onUpdateScreenshot({ backgroundColor: e.target.value })
-          }
-          className={STYLES.colorInput}
-        />
+        <div>
+          <input
+            type="color"
+            value={screenshot.backgroundColor}
+            onChange={(e) =>
+              onUpdateScreenshot({ backgroundColor: e.target.value })
+            }
+            className={STYLES.colorInput}
+          />
+          <SavedColorSwatches
+            colors={savedColors}
+            currentColor={screenshot.backgroundColor}
+            onPick={(color) => onUpdateScreenshot({ backgroundColor: color })}
+            onSave={onSaveColor}
+            onRemove={onRemoveColor}
+          />
+        </div>
       ) : (
         <div className="grid grid-cols-3 gap-1">
           {gradientPresets.map((preset) => (

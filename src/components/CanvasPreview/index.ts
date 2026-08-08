@@ -27,6 +27,7 @@ export { CanvasPreview } from "./CanvasPreview";
 
 // Sub-components
 export { Toolbar } from "./Toolbar";
+export { ZoomControl } from "./ZoomControl";
 export { ScreenshotCard } from "./ScreenshotCard";
 export { TextElement } from "./TextElement";
 export { OverlayImage } from "./OverlayImage";
@@ -38,7 +39,7 @@ export { SelectionHandles } from "./SelectionHandles";
 export { useResizeObserver } from "./useResizeObserver";
 
 // Utilities and constants
-export { Z_INDEX, SELECTION_COLORS } from "./constants";
+export { Z_INDEX, SELECTION_COLORS, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, ZOOM_DEFAULT } from "./constants";
 export {
   getDropShadowFilter,
   isElementSelected,

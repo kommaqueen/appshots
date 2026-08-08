@@ -1,7 +1,7 @@
 /**
- * OverlayImagesSection Component
+ * LayersSection Component
  *
- * Overlay images management section.
+ * Overlay images (layers) management section.
  */
 
 import type { RefObject } from "react";
@@ -12,7 +12,7 @@ import { OverlayImageProperties } from "./OverlayImageProperties";
 import { STYLES } from "./constants";
 import type { SelectedElement } from "./types";
 
-interface OverlayImagesSectionProps {
+interface LayersSectionProps {
   /** Active screenshot data */
   screenshot: Screenshot;
   /** Currently selected element */
@@ -37,16 +37,22 @@ interface OverlayImagesSectionProps {
   onBringForward: (id: string) => void;
   /** Send image backward handler */
   onSendBackward: (id: string) => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }
 
 /**
- * OverlayImagesSection - Overlay images management
+ * LayersSection - Overlay images (layers) management
  *
  * Add, remove, and configure overlay images.
  *
  * @param props - Component props
  */
-export const OverlayImagesSection = ({
+export const LayersSection = ({
   screenshot,
   selectedElement,
   overlayImageInputRef,
@@ -59,7 +65,10 @@ export const OverlayImagesSection = ({
   onUpdateShadow,
   onBringForward,
   onSendBackward,
-}: OverlayImagesSectionProps) => {
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
+}: LayersSectionProps) => {
   const selectedImage =
     selectedElement?.type === "image" &&
     selectedElement.screenshotId === screenshot.id &&
@@ -74,7 +83,7 @@ export const OverlayImagesSection = ({
   };
 
   return (
-    <SidebarSection title="Overlay Images">
+    <SidebarSection title="Layers">
       <div className="space-y-2">
         <input
           ref={overlayImageInputRef}
@@ -140,6 +149,9 @@ export const OverlayImagesSection = ({
                 onShadowOffsetYChange={(offsetY) =>
                   onUpdateShadow(selectedImage.id, { offsetY })
                 }
+                savedColors={savedColors}
+                onSaveColor={onSaveColor}
+                onRemoveColor={onRemoveColor}
               />
             )}
           </div>

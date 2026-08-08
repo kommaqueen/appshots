@@ -48,6 +48,12 @@ export interface ShadowControlsProps {
   onColorChange: (color: string) => void;
   onBlurChange: (blur: number) => void;
   onOffsetYChange: (offsetY: number) => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }
 
 /**
@@ -76,4 +82,10 @@ export interface OverlayImagePropertiesProps {
   onShadowColorChange: (color: string) => void;
   onShadowBlurChange: (blur: number) => void;
   onShadowOffsetYChange: (offsetY: number) => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }

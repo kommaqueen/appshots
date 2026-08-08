@@ -9,10 +9,21 @@
  */
 export const STYLES = {
   /** Sidebar container */
-  sidebar: "w-96 shrink-0 border-l border-white/10 bg-[#141414] overflow-y-auto",
+  sidebar:
+    "w-96 shrink-0 border-l border-white/10 bg-[#141414] flex flex-col transition-[width] duration-200",
+
+  /** Collapsed sidebar container */
+  sidebarCollapsed:
+    "w-10 shrink-0 border-l border-white/10 bg-[#141414] flex flex-col items-center transition-[width] duration-200",
+
+  /** Header row with collapse toggle */
+  header: "p-2 border-b border-white/10 flex items-center justify-end shrink-0",
+
+  /** Collapse toggle button */
+  collapseToggle: "p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-md transition-colors",
 
   /** Content wrapper */
-  content: "p-4 space-y-6",
+  content: "flex-1 overflow-y-auto p-4 space-y-6",
 
   /** Section container */
   section: "rounded-lg bg-[#1e1e1e] p-3",
@@ -100,6 +111,20 @@ export const STYLES = {
 
   /** Properties panel */
   propertiesPanel: "p-3 bg-[#2a2a2a] rounded-lg border border-white/5 space-y-3 mt-2",
+
+  /** Saved color swatch row */
+  savedColorRow: "flex flex-wrap items-center gap-1.5 mt-1.5",
+
+  /** Saved color swatch button */
+  savedColorSwatch: "w-5 h-5 rounded-full border border-white/20 cursor-pointer",
+
+  /** Saved color remove ("x") button */
+  savedColorRemove:
+    "absolute -top-1 -right-1 hidden group-hover:flex items-center justify-center w-3 h-3 rounded-full bg-black text-white",
+
+  /** "Save current color" swatch button */
+  savedColorAdd:
+    "w-5 h-5 rounded-full border border-dashed border-white/30 text-gray-400 hover:text-white hover:border-white/60 flex items-center justify-center transition-colors",
 } as const;
 
 /**

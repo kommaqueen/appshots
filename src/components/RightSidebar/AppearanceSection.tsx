@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import type { Screenshot, GradientPreset } from "../../types";
 import { SidebarSection } from "./SidebarSection";
 import { BackgroundPicker } from "./BackgroundPicker";
+import { SavedColorSwatches } from "./SavedColorSwatches";
 import { STYLES } from "./constants";
 
 interface AppearanceSectionProps {
@@ -19,6 +20,12 @@ interface AppearanceSectionProps {
   onUpdateScreenshot: (updates: Partial<Screenshot>) => void;
   /** Open font picker handler */
   onOpenFontPicker: () => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }
 
 /**
@@ -33,6 +40,9 @@ export const AppearanceSection = ({
   gradientPresets,
   onUpdateScreenshot,
   onOpenFontPicker,
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
 }: AppearanceSectionProps) => (
   <SidebarSection title="Appearance">
     <div className="space-y-4">
@@ -41,6 +51,9 @@ export const AppearanceSection = ({
         screenshot={screenshot}
         gradientPresets={gradientPresets}
         onUpdateScreenshot={onUpdateScreenshot}
+        savedColors={savedColors}
+        onSaveColor={onSaveColor}
+        onRemoveColor={onRemoveColor}
       />
 
       {/* Text Color */}
@@ -51,6 +64,13 @@ export const AppearanceSection = ({
           value={screenshot.textColor}
           onChange={(e) => onUpdateScreenshot({ textColor: e.target.value })}
           className={STYLES.colorInput}
+        />
+        <SavedColorSwatches
+          colors={savedColors}
+          currentColor={screenshot.textColor}
+          onPick={(color) => onUpdateScreenshot({ textColor: color })}
+          onSave={onSaveColor}
+          onRemove={onRemoveColor}
         />
       </div>
 

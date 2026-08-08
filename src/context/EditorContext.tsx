@@ -37,6 +37,9 @@ function generateId() {
   return Math.random().toString(36).substring(2, 9);
 }
 
+/** Max number of colors kept in a project's saved-color palette */
+const MAX_SAVED_COLORS = 24;
+
 interface EditorContextType {
   // Project state
   projects: Project[];
@@ -46,12 +49,18 @@ interface EditorContextType {
   renameProject: (id: string, name: string) => void;
   deleteProject: (id: string) => void;
   switchProject: (id: string) => void;
+  addSavedColor: (color: string) => void;
+  removeSavedColor: (color: string) => void;
 
   // State
   isFontPickerOpen: boolean;
   setIsFontPickerOpen: (open: boolean) => void;
   isStarModalOpen: boolean;
   setIsStarModalOpen: (open: boolean) => void;
+  isLeftSidebarCollapsed: boolean;
+  setIsLeftSidebarCollapsed: (collapsed: boolean) => void;
+  isRightSidebarCollapsed: boolean;
+  setIsRightSidebarCollapsed: (collapsed: boolean) => void;
   selectedDeviceId: string;
   setSelectedDeviceId: (id: string) => void;
   selectedColorId: string;
@@ -214,6 +223,7 @@ const normalizeProject = (project: Project): Project => {
     activeScreenshotId:
       normalizedScreenshots.find((s) => s.id === project.activeScreenshotId)?.id ??
       normalizedScreenshots[0].id,
+    savedColors: project.savedColors ?? [],
   };
 };
 
@@ -234,6 +244,7 @@ const createDefaultProject = (name: string = "My Project"): Project => {
     activeScreenshotId: defaultScreenshot.id,
     headlineFontSize: 72,
     subheadlineFontSize: 42,
+    savedColors: [],
   };
 };
 
@@ -271,6 +282,12 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   // Initialize state from persisted values or defaults
   const [isFontPickerOpen, setIsFontPickerOpen] = useState(false);
   const [isStarModalOpen, setIsStarModalOpen] = useState(false);
+  const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(
+    persistedState?.uiPreferences?.leftSidebarCollapsed ?? false,
+  );
+  const [isRightSidebarCollapsed, setIsRightSidebarCollapsed] = useState(
+    persistedState?.uiPreferences?.rightSidebarCollapsed ?? false,
+  );
   const [selectedDeviceId, setSelectedDeviceIdState] = useState(
     activeProject.selectedDeviceId,
   );
@@ -354,6 +371,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   useEditorPersistence({
     projects,
     activeProjectId,
+    leftSidebarCollapsed: isLeftSidebarCollapsed,
+    rightSidebarCollapsed: isRightSidebarCollapsed,
   });
 
   // Wrapper functions that update both local state and project
@@ -437,6 +456,37 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         switchProject(remaining[0].id);
       }
     }
+  };
+
+  const addSavedColor = (color: string) => {
+    setProjects((prev) =>
+      prev.map((p) => {
+        if (p.id !== activeProjectId) return p;
+        if (p.savedColors.some((c) => c.toLowerCase() === color.toLowerCase())) {
+          return p;
+        }
+        const next = [...p.savedColors, color];
+        return {
+          ...p,
+          savedColors: next.slice(Math.max(0, next.length - MAX_SAVED_COLORS)),
+        };
+      }),
+    );
+  };
+
+  const removeSavedColor = (color: string) => {
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.id === activeProjectId
+          ? {
+              ...p,
+              savedColors: p.savedColors.filter(
+                (c) => c.toLowerCase() !== color.toLowerCase(),
+              ),
+            }
+          : p,
+      ),
+    );
   };
 
   const switchProject = (id: string) => {
@@ -985,11 +1035,17 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         renameProject,
         deleteProject,
         switchProject,
+        addSavedColor,
+        removeSavedColor,
 
         isFontPickerOpen,
         setIsFontPickerOpen,
         isStarModalOpen,
         setIsStarModalOpen,
+        isLeftSidebarCollapsed,
+        setIsLeftSidebarCollapsed,
+        isRightSidebarCollapsed,
+        setIsRightSidebarCollapsed,
         selectedDeviceId,
         setSelectedDeviceId,
         selectedColorId,

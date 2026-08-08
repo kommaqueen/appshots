@@ -9,10 +9,18 @@
  */
 export const STYLES = {
   /** Sidebar container */
-  sidebar: "w-72 shrink-0 border-r border-white/10 bg-[#141414] flex flex-col",
+  sidebar:
+    "w-72 shrink-0 border-r border-white/10 bg-[#141414] flex flex-col transition-[width] duration-200",
+
+  /** Collapsed sidebar container */
+  sidebarCollapsed:
+    "w-10 shrink-0 border-r border-white/10 bg-[#141414] flex flex-col items-center transition-[width] duration-200",
 
   /** Header section */
-  header: "p-4 border-b border-white/10",
+  header: "p-4 border-b border-white/10 flex items-start justify-between gap-2",
+
+  /** Collapse toggle button */
+  collapseToggle: "p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-md transition-colors",
 
   /** Content area */
   content: "flex-1 overflow-y-auto p-4 space-y-4",

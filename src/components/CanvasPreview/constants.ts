@@ -27,3 +27,13 @@ export const SELECTION_COLORS = {
   shadow: "rgba(139, 92, 246, 0.4)",
   imageOutline: "rgba(255, 255, 255, 0.8)",
 } as const;
+
+/**
+ * Canvas zoom range. 100% is the "fit to view" baseline (today's default
+ * look) — zoom scales the canvas visually from there, it is not 1:1 with
+ * export pixel resolution.
+ */
+export const ZOOM_MIN = 25;
+export const ZOOM_MAX = 200;
+export const ZOOM_STEP = 25;
+export const ZOOM_DEFAULT = 100;

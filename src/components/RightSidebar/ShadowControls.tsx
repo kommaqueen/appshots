@@ -6,6 +6,7 @@
 
 import { Toggle } from "./Toggle";
 import { RangeSlider } from "./RangeSlider";
+import { SavedColorSwatches } from "./SavedColorSwatches";
 import { STYLES, SLIDER_RANGES } from "./constants";
 import type { ShadowControlsProps } from "./types";
 
@@ -31,19 +32,31 @@ export const ShadowControls = ({
   onColorChange,
   onBlurChange,
   onOffsetYChange,
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
 }: ShadowControlsProps) => (
   <div className="space-y-2 pt-2 border-t border-white/10">
     <Toggle label="Shadow" enabled={shadow.enabled} onChange={onToggle} />
 
     {shadow.enabled && (
       <>
-        <div className="flex items-center gap-2">
-          <span className={STYLES.labelSmall}>Color</span>
-          <input
-            type="color"
-            value={shadow.color}
-            onChange={(e) => onColorChange(e.target.value)}
-            className={STYLES.colorInputSmall}
+        <div>
+          <div className="flex items-center gap-2">
+            <span className={STYLES.labelSmall}>Color</span>
+            <input
+              type="color"
+              value={shadow.color}
+              onChange={(e) => onColorChange(e.target.value)}
+              className={STYLES.colorInputSmall}
+            />
+          </div>
+          <SavedColorSwatches
+            colors={savedColors}
+            currentColor={shadow.color}
+            onPick={onColorChange}
+            onSave={onSaveColor}
+            onRemove={onRemoveColor}
           />
         </div>
 

@@ -11,11 +11,13 @@
  * - Responsive preview scaling
  */
 
+import { useState } from "react";
 import { useEditor } from "../../context/EditorContext";
 import { getRenderableDevicesForScreenshot } from "../../lib/device-overflow";
 import { Toolbar } from "./Toolbar";
 import { ScreenshotCard } from "./ScreenshotCard";
 import { useResizeObserver } from "./useResizeObserver";
+import { ZOOM_MIN, ZOOM_MAX, ZOOM_STEP, ZOOM_DEFAULT } from "./constants";
 
 /**
  * CanvasPreview - Main screenshot editing canvas
@@ -53,19 +55,31 @@ export const CanvasPreview = () => {
     deps: [activeScreenshotId],
   });
 
+  const [zoom, setZoom] = useState(ZOOM_DEFAULT);
+  const handleZoomIn = () => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP));
+  const handleZoomOut = () => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP));
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       <Toolbar
         onAddScreenshot={addScreenshot}
         screenshotCount={screenshots.length}
+        zoom={zoom}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        canZoomIn={zoom < ZOOM_MAX}
+        canZoomOut={zoom > ZOOM_MIN}
       />
 
-      {/* Preview area with horizontal scroll */}
+      {/* Preview area with scroll in both axes (zooming in can exceed the container) */}
       <div
         ref={canvasContainerRef}
-        className="flex-1 overflow-x-auto overflow-y-hidden bg-[#0a0a0a] p-6"
+        className="flex-1 overflow-auto bg-[#0a0a0a] p-6"
       >
-        <div className="flex gap-1 h-full min-w-max">
+        <div
+          className="flex gap-1 h-full min-w-max justify-center"
+          style={{ transform: `scale(${zoom / 100})`, transformOrigin: "center" }}
+        >
           {screenshots.map((screenshot, index) => {
             const renderableDevices = getRenderableDevicesForScreenshot(
               screenshots,

@@ -11,6 +11,7 @@
  * - Overlay image management
  */
 
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import { useEditor } from "../../context/EditorContext";
 import { gradientPresets } from "../../constants";
 import { DeviceInstancesSection } from "./DeviceInstancesSection";
@@ -19,7 +20,7 @@ import { PositionPresets } from "./PositionPresets";
 import { LayoutSection } from "./LayoutSection";
 import { ContentSection } from "./ContentSection";
 import { AppearanceSection } from "./AppearanceSection";
-import { OverlayImagesSection } from "./OverlayImagesSection";
+import { LayersSection } from "./LayersSection";
 import { STYLES } from "./constants";
 
 /**
@@ -32,9 +33,12 @@ import { STYLES } from "./constants";
  */
 export const RightSidebar = () => {
   const {
+    activeProject,
     activeScreenshot,
     activeDevice,
     updateActiveScreenshot,
+    addSavedColor,
+    removeSavedColor,
     headlineFontSize,
     setHeadlineFontSize,
     subheadlineFontSize,
@@ -58,10 +62,40 @@ export const RightSidebar = () => {
     sendDeviceBackward,
     bringImageForward,
     sendImageBackward,
+    isRightSidebarCollapsed,
+    setIsRightSidebarCollapsed,
   } = useEditor();
+
+  if (isRightSidebarCollapsed) {
+    return (
+      <aside className={STYLES.sidebarCollapsed}>
+        <div className="p-2">
+          <button
+            onClick={() => setIsRightSidebarCollapsed(false)}
+            className={STYLES.collapseToggle}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+          >
+            <PanelRightOpen size={16} />
+          </button>
+        </div>
+      </aside>
+    );
+  }
 
   return (
     <aside className={STYLES.sidebar}>
+      <div className={STYLES.header}>
+        <button
+          onClick={() => setIsRightSidebarCollapsed(true)}
+          className={STYLES.collapseToggle}
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
+        >
+          <PanelRightClose size={16} />
+        </button>
+      </div>
+
       <div className={STYLES.content}>
         <DeviceInstancesSection
           screenshot={activeScreenshot}
@@ -70,6 +104,24 @@ export const RightSidebar = () => {
           onRemoveDevice={removeDevice}
           onBringForward={bringDeviceForward}
           onSendBackward={sendDeviceBackward}
+        />
+
+        <LayersSection
+          screenshot={activeScreenshot}
+          selectedElement={selectedElement}
+          overlayImageInputRef={overlayImageInputRef}
+          onSelectElement={setSelectedElement}
+          onAddImage={addOverlayImage}
+          onRemoveImage={removeOverlayImage}
+          onUpdateSize={updateOverlayImageSize}
+          onUpdateLayer={updateOverlayImageLayer}
+          onUpdateRotation={updateOverlayImageRotation}
+          onUpdateShadow={updateOverlayImageShadow}
+          onBringForward={bringImageForward}
+          onSendBackward={sendImageBackward}
+          savedColors={activeProject.savedColors}
+          onSaveColor={addSavedColor}
+          onRemoveColor={removeSavedColor}
         />
 
         <ScreenshotImageSection
@@ -104,6 +156,9 @@ export const RightSidebar = () => {
           onUpdateScreenshot={updateActiveScreenshot}
           onHeadlineSizeChange={setHeadlineFontSize}
           onSubheadlineSizeChange={setSubheadlineFontSize}
+          savedColors={activeProject.savedColors}
+          onSaveColor={addSavedColor}
+          onRemoveColor={removeSavedColor}
         />
 
         <ContentSection
@@ -116,21 +171,9 @@ export const RightSidebar = () => {
           gradientPresets={gradientPresets}
           onUpdateScreenshot={updateActiveScreenshot}
           onOpenFontPicker={() => setIsFontPickerOpen(true)}
-        />
-
-        <OverlayImagesSection
-          screenshot={activeScreenshot}
-          selectedElement={selectedElement}
-          overlayImageInputRef={overlayImageInputRef}
-          onSelectElement={setSelectedElement}
-          onAddImage={addOverlayImage}
-          onRemoveImage={removeOverlayImage}
-          onUpdateSize={updateOverlayImageSize}
-          onUpdateLayer={updateOverlayImageLayer}
-          onUpdateRotation={updateOverlayImageRotation}
-          onUpdateShadow={updateOverlayImageShadow}
-          onBringForward={bringImageForward}
-          onSendBackward={sendImageBackward}
+          savedColors={activeProject.savedColors}
+          onSaveColor={addSavedColor}
+          onRemoveColor={removeSavedColor}
         />
       </div>
     </aside>

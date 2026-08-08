@@ -5,12 +5,23 @@
  */
 
 import { Plus } from "lucide-react";
+import { ZoomControl } from "./ZoomControl";
 
 interface ToolbarProps {
   /** Callback to add a new screenshot */
   onAddScreenshot: () => void;
   /** Total number of screenshots */
   screenshotCount: number;
+  /** Current zoom percentage */
+  zoom: number;
+  /** Zoom in one step */
+  onZoomIn: () => void;
+  /** Zoom out one step */
+  onZoomOut: () => void;
+  /** Whether zooming in is still possible */
+  canZoomIn: boolean;
+  /** Whether zooming out is still possible */
+  canZoomOut: boolean;
 }
 
 /**
@@ -25,7 +36,15 @@ interface ToolbarProps {
  * @example
  * <Toolbar onAddScreenshot={addScreenshot} screenshotCount={3} />
  */
-export const Toolbar = ({ onAddScreenshot, screenshotCount }: ToolbarProps) => (
+export const Toolbar = ({
+  onAddScreenshot,
+  screenshotCount,
+  zoom,
+  onZoomIn,
+  onZoomOut,
+  canZoomIn,
+  canZoomOut,
+}: ToolbarProps) => (
   <div className="h-14 border-b border-white/10 bg-[#141414] flex items-center px-4 gap-4">
     <div className="flex items-center gap-2">
       <button
@@ -37,6 +56,13 @@ export const Toolbar = ({ onAddScreenshot, screenshotCount }: ToolbarProps) => (
       </button>
     </div>
     <div className="flex-1" />
+    <ZoomControl
+      zoom={zoom}
+      onZoomIn={onZoomIn}
+      onZoomOut={onZoomOut}
+      canZoomIn={canZoomIn}
+      canZoomOut={canZoomOut}
+    />
     <span className="text-xs text-gray-400">
       {screenshotCount} screenshot{screenshotCount !== 1 ? "s" : ""}
     </span>

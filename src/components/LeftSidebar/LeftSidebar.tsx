@@ -41,6 +41,8 @@ export const LeftSidebar = () => {
     setExportSizeId,
     handleExport,
     screenshots,
+    isLeftSidebarCollapsed,
+    setIsLeftSidebarCollapsed,
   } = useEditor();
 
   // Handle device selection with default color
@@ -83,34 +85,41 @@ export const LeftSidebar = () => {
   };
 
   return (
-    <aside className={STYLES.sidebar}>
-      <SidebarHeader />
+    <aside className={isLeftSidebarCollapsed ? STYLES.sidebarCollapsed : STYLES.sidebar}>
+      <SidebarHeader
+        collapsed={isLeftSidebarCollapsed}
+        onToggleCollapse={() => setIsLeftSidebarCollapsed(!isLeftSidebarCollapsed)}
+      />
 
-      {/* Project Switcher */}
-      <div className="px-4 pb-4 border-b border-zinc-800">
-        <ProjectSwitcher />
-      </div>
+      {!isLeftSidebarCollapsed && (
+        <>
+          {/* Project Switcher */}
+          <div className="px-4 pb-4 border-b border-zinc-800">
+            <ProjectSwitcher />
+          </div>
 
-      <div className={STYLES.content}>
-        <PlatformToggle platform={platform} onChange={handlePlatformChange} />
+          <div className={STYLES.content}>
+            <PlatformToggle platform={platform} onChange={handlePlatformChange} />
 
-        <DeviceSection
-          devices={filteredDevices}
-          selectedDeviceId={selectedDeviceId}
-          selectedColorId={selectedColorId}
-          selectedDevice={selectedDevice}
-          onDeviceSelect={handleDeviceSelect}
-          onColorSelect={setSelectedColorId}
-        />
+            <DeviceSection
+              devices={filteredDevices}
+              selectedDeviceId={selectedDeviceId}
+              selectedColorId={selectedColorId}
+              selectedDevice={selectedDevice}
+              onDeviceSelect={handleDeviceSelect}
+              onColorSelect={setSelectedColorId}
+            />
 
-        <ExportSection
-          exportSizes={filteredExportSizes}
-          selectedSizeId={exportSizeId}
-          screenshotCount={screenshots.length}
-          onSizeSelect={setExportSizeId}
-          onExport={handleExport}
-        />
-      </div>
+            <ExportSection
+              exportSizes={filteredExportSizes}
+              selectedSizeId={exportSizeId}
+              screenshotCount={screenshots.length}
+              onSizeSelect={setExportSizeId}
+              onExport={handleExport}
+            />
+          </div>
+        </>
+      )}
     </aside>
   );
 };

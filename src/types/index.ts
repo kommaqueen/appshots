@@ -139,4 +139,6 @@ export type Project = {
   headlineFontSize: number;
   /** Subheadline font size */
   subheadlineFontSize: number;
+  /** Saved colors (hex values) for reuse across this project's screenshots */
+  savedColors: string[];
 };

@@ -20,6 +20,11 @@ export interface PersistedEditorState {
   activeProjectId: string;
   /** Timestamp of last save */
   lastSaved: number;
+  /** UI preferences that aren't part of a project (optional for backward compatibility) */
+  uiPreferences?: {
+    leftSidebarCollapsed: boolean;
+    rightSidebarCollapsed: boolean;
+  };
 }
 
 /** Current schema version for migration support */
@@ -92,6 +97,10 @@ interface UseEditorPersistenceOptions {
   projects: Project[];
   /** Active project ID */
   activeProjectId: string;
+  /** Whether the left sidebar is collapsed */
+  leftSidebarCollapsed: boolean;
+  /** Whether the right sidebar is collapsed */
+  rightSidebarCollapsed: boolean;
 }
 
 /**
@@ -104,6 +113,8 @@ interface UseEditorPersistenceOptions {
 export const useEditorPersistence = ({
   projects,
   activeProjectId,
+  leftSidebarCollapsed,
+  rightSidebarCollapsed,
 }: UseEditorPersistenceOptions): void => {
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isInitialMount = useRef(true);
@@ -114,9 +125,10 @@ export const useEditorPersistence = ({
       projects,
       activeProjectId,
       lastSaved: Date.now(),
+      uiPreferences: { leftSidebarCollapsed, rightSidebarCollapsed },
     };
     savePersistedState(state);
-  }, [projects, activeProjectId]);
+  }, [projects, activeProjectId, leftSidebarCollapsed, rightSidebarCollapsed]);
 
   // Debounced auto-save on state changes
   useEffect(() => {

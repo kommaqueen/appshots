@@ -29,6 +29,12 @@ interface LayoutSectionProps {
   onHeadlineSizeChange: (size: number) => void;
   /** Set subheadline font size handler */
   onSubheadlineSizeChange: (size: number) => void;
+  /** Saved colors available for reuse */
+  savedColors: string[];
+  /** Saves a color to the palette */
+  onSaveColor: (color: string) => void;
+  /** Removes a color from the palette */
+  onRemoveColor: (color: string) => void;
 }
 
 /**
@@ -47,6 +53,9 @@ export const LayoutSection = ({
   onUpdateScreenshot,
   onHeadlineSizeChange,
   onSubheadlineSizeChange,
+  savedColors,
+  onSaveColor,
+  onRemoveColor,
 }: LayoutSectionProps) => {
   const handleShadowUpdate = (updates: Partial<ShadowConfig>) => {
     onUpdateDevice({
@@ -146,6 +155,9 @@ export const LayoutSection = ({
           onColorChange={(color) => handleShadowUpdate({ color })}
           onBlurChange={(blur) => handleShadowUpdate({ blur })}
           onOffsetYChange={(offsetY) => handleShadowUpdate({ offsetY })}
+          savedColors={savedColors}
+          onSaveColor={onSaveColor}
+          onRemoveColor={onRemoveColor}
         />
 
         <RangeSlider

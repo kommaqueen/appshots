@@ -30,7 +30,7 @@ export { PositionPresets } from "./PositionPresets";
 export { LayoutSection } from "./LayoutSection";
 export { ContentSection } from "./ContentSection";
 export { AppearanceSection } from "./AppearanceSection";
-export { OverlayImagesSection } from "./OverlayImagesSection";
+export { LayersSection } from "./LayersSection";
 
 // Sub-components
 export { SidebarSection } from "./SidebarSection";
@@ -40,6 +40,7 @@ export { ShadowControls } from "./ShadowControls";
 export { BackgroundPicker } from "./BackgroundPicker";
 export { OverlayImageItem } from "./OverlayImageItem";
 export { OverlayImageProperties } from "./OverlayImageProperties";
+export { SavedColorSwatches } from "./SavedColorSwatches";
 
 // Types
 export type {
