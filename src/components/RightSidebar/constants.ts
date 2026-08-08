@@ -16,11 +16,12 @@ export const STYLES = {
   sidebarCollapsed:
     "w-10 shrink-0 border-l border-white/10 bg-[#141414] flex flex-col items-center transition-[width] duration-200",
 
-  /** Header row with collapse toggle */
-  header: "p-2 border-b border-white/10 flex items-center justify-end shrink-0",
+  /** Header row with undo/redo and collapse toggle */
+  header: "p-2 border-b border-white/10 flex items-center justify-between shrink-0",
 
-  /** Collapse toggle button */
-  collapseToggle: "p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-md transition-colors",
+  /** Collapse toggle / undo / redo button */
+  collapseToggle:
+    "p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:text-gray-400 disabled:hover:bg-transparent",
 
   /** Content wrapper */
   content: "flex-1 overflow-y-auto p-4 space-y-6",

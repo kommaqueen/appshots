@@ -11,7 +11,7 @@
  * - Overlay image management
  */
 
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { PanelRightClose, PanelRightOpen, Undo2, Redo2 } from "lucide-react";
 import { useEditor } from "../../context/EditorContext";
 import { gradientPresets } from "../../constants";
 import { DeviceInstancesSection } from "./DeviceInstancesSection";
@@ -39,6 +39,10 @@ export const RightSidebar = () => {
     updateActiveScreenshot,
     addSavedColor,
     removeSavedColor,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
     headlineFontSize,
     setHeadlineFontSize,
     subheadlineFontSize,
@@ -86,6 +90,26 @@ export const RightSidebar = () => {
   return (
     <aside className={STYLES.sidebar}>
       <div className={STYLES.header}>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={undo}
+            disabled={!canUndo}
+            className={STYLES.collapseToggle}
+            aria-label="Undo"
+            title="Undo"
+          >
+            <Undo2 size={16} />
+          </button>
+          <button
+            onClick={redo}
+            disabled={!canRedo}
+            className={STYLES.collapseToggle}
+            aria-label="Redo"
+            title="Redo"
+          >
+            <Redo2 size={16} />
+          </button>
+        </div>
         <button
           onClick={() => setIsRightSidebarCollapsed(true)}
           className={STYLES.collapseToggle}

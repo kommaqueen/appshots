@@ -40,6 +40,14 @@ function generateId() {
 /** Max number of colors kept in a project's saved-color palette */
 const MAX_SAVED_COLORS = 24;
 
+/** Max number of undo/redo steps kept per screenshot */
+const MAX_HISTORY = 3;
+
+/** Idle time after the last edit before a screenshot's history snapshot commits */
+const HISTORY_DEBOUNCE_MS = 700;
+
+type ScreenshotHistoryEntry = { undo: Screenshot[]; redo: Screenshot[] };
+
 interface EditorContextType {
   // Project state
   projects: Project[];
@@ -51,6 +59,10 @@ interface EditorContextType {
   switchProject: (id: string) => void;
   addSavedColor: (color: string) => void;
   removeSavedColor: (color: string) => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 
   // State
   fontPickerTarget: "headline" | "subheadline" | null;
@@ -537,14 +549,120 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const exportSize =
     exportSizes.find((s) => s.id === exportSizeId) || exportSizes[0];
 
+  // Per-screenshot undo/redo history
+  const [history, setHistory] = useState<Record<string, ScreenshotHistoryEntry>>({});
+  const historyDebounceRef = useRef<{
+    screenshotId: string;
+    beforeSnapshot: Screenshot;
+    timeoutId: ReturnType<typeof setTimeout>;
+  } | null>(null);
+
+  const commitPendingHistorySnapshot = useCallback(() => {
+    const pending = historyDebounceRef.current;
+    if (!pending) return;
+    historyDebounceRef.current = null;
+    setHistory((prev) => {
+      const entry = prev[pending.screenshotId] ?? { undo: [], redo: [] };
+      return {
+        ...prev,
+        [pending.screenshotId]: {
+          undo: [...entry.undo, pending.beforeSnapshot].slice(-MAX_HISTORY),
+          // A newly committed edit invalidates any previously available redo.
+          redo: [],
+        },
+      };
+    });
+  }, []);
+
+  const scheduleHistorySnapshot = useCallback(
+    (screenshotId: string, beforeSnapshot: Screenshot) => {
+      const pending = historyDebounceRef.current;
+      if (pending?.screenshotId === screenshotId) {
+        clearTimeout(pending.timeoutId);
+        pending.timeoutId = setTimeout(commitPendingHistorySnapshot, HISTORY_DEBOUNCE_MS);
+        return;
+      }
+      if (pending) commitPendingHistorySnapshot();
+      historyDebounceRef.current = {
+        screenshotId,
+        beforeSnapshot,
+        timeoutId: setTimeout(commitPendingHistorySnapshot, HISTORY_DEBOUNCE_MS),
+      };
+    },
+    [commitPendingHistorySnapshot],
+  );
+
   const updateScreenshotById = useCallback(
     (screenshotId: string, updates: Partial<Screenshot>) => {
-      setScreenshotsState((prev) =>
-        prev.map((s) => (s.id === screenshotId ? { ...s, ...updates } : s)),
-      );
+      setScreenshotsState((prev) => {
+        const before = prev.find((s) => s.id === screenshotId);
+        if (before) scheduleHistorySnapshot(screenshotId, before);
+        return prev.map((s) => (s.id === screenshotId ? { ...s, ...updates } : s));
+      });
     },
-    [],
+    [scheduleHistorySnapshot],
   );
+
+  // Resolves a screenshot's undo/redo stacks as of *right now*, folding in any
+  // not-yet-committed debounced edit so undo/redo never act on stale history.
+  const getEffectiveHistoryEntry = (screenshotId: string): ScreenshotHistoryEntry => {
+    const base = history[screenshotId] ?? { undo: [], redo: [] };
+    const pending = historyDebounceRef.current;
+    if (pending?.screenshotId === screenshotId) {
+      return {
+        undo: [...base.undo, pending.beforeSnapshot].slice(-MAX_HISTORY),
+        redo: [],
+      };
+    }
+    return base;
+  };
+
+  const undo = useCallback(() => {
+    const pending = historyDebounceRef.current;
+    if (pending?.screenshotId === activeScreenshotId) {
+      clearTimeout(pending.timeoutId);
+      historyDebounceRef.current = null;
+    }
+    const entry = getEffectiveHistoryEntry(activeScreenshotId);
+    if (entry.undo.length === 0) return;
+    const current = screenshots.find((s) => s.id === activeScreenshotId);
+    if (!current) return;
+    const target = entry.undo[entry.undo.length - 1];
+
+    setScreenshotsState((prev) =>
+      prev.map((s) => (s.id === activeScreenshotId ? target : s)),
+    );
+    setHistory((prev) => ({
+      ...prev,
+      [activeScreenshotId]: {
+        undo: entry.undo.slice(0, -1),
+        redo: [...entry.redo, current].slice(-MAX_HISTORY),
+      },
+    }));
+  }, [activeScreenshotId, screenshots, history]);
+
+  const redo = useCallback(() => {
+    const entry = history[activeScreenshotId];
+    if (!entry || entry.redo.length === 0) return;
+    const current = screenshots.find((s) => s.id === activeScreenshotId);
+    if (!current) return;
+    const target = entry.redo[entry.redo.length - 1];
+
+    setScreenshotsState((prev) =>
+      prev.map((s) => (s.id === activeScreenshotId ? target : s)),
+    );
+    setHistory((prev) => ({
+      ...prev,
+      [activeScreenshotId]: {
+        redo: entry.redo.slice(0, -1),
+        undo: [...entry.undo, current].slice(-MAX_HISTORY),
+      },
+    }));
+  }, [activeScreenshotId, screenshots, history]);
+
+  const effectiveActiveHistory = getEffectiveHistoryEntry(activeScreenshotId);
+  const canUndo = effectiveActiveHistory.undo.length > 0;
+  const canRedo = effectiveActiveHistory.redo.length > 0;
 
   const updateActiveScreenshot = useCallback(
     (updates: Partial<Screenshot>) => {
@@ -985,6 +1103,15 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     if (activeScreenshotId === id) {
       setActiveScreenshotId(newScreenshots[0].id);
     }
+    if (historyDebounceRef.current?.screenshotId === id) {
+      clearTimeout(historyDebounceRef.current.timeoutId);
+      historyDebounceRef.current = null;
+    }
+    setHistory((prev) => {
+      if (!(id in prev)) return prev;
+      const { [id]: _removed, ...rest } = prev;
+      return rest;
+    });
   };
 
   const moveScreenshotLeft = (id: string) => {
@@ -1082,6 +1209,10 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         switchProject,
         addSavedColor,
         removeSavedColor,
+        undo,
+        redo,
+        canUndo,
+        canRedo,
 
         fontPickerTarget,
         setFontPickerTarget,
