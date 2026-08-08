@@ -98,6 +98,8 @@ interface EditorContextType {
   updateActiveScreenshot: (updates: Partial<Screenshot>) => void;
   addScreenshot: () => void;
   removeScreenshot: (id: string) => void;
+  moveScreenshotLeft: (id: string) => void;
+  moveScreenshotRight: (id: string) => void;
   handleElementMouseDown: (
     e: React.MouseEvent,
     type: "headline" | "subheadline" | "image" | "device",
@@ -964,6 +966,28 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const moveScreenshotLeft = (id: string) => {
+    const index = screenshots.findIndex((s) => s.id === id);
+    if (index > 0) {
+      const newScreenshots = [...screenshots];
+      const temp = newScreenshots[index];
+      newScreenshots[index] = newScreenshots[index - 1];
+      newScreenshots[index - 1] = temp;
+      setScreenshots(newScreenshots);
+    }
+  };
+
+  const moveScreenshotRight = (id: string) => {
+    const index = screenshots.findIndex((s) => s.id === id);
+    if (index !== -1 && index < screenshots.length - 1) {
+      const newScreenshots = [...screenshots];
+      const temp = newScreenshots[index];
+      newScreenshots[index] = newScreenshots[index + 1];
+      newScreenshots[index + 1] = temp;
+      setScreenshots(newScreenshots);
+    }
+  };
+
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1077,6 +1101,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         updateActiveScreenshot,
         addScreenshot,
         removeScreenshot,
+        moveScreenshotLeft,
+        moveScreenshotRight,
         handleElementMouseDown,
         handleElementMouseMove,
         handleElementMouseUp,

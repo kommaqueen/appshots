@@ -8,6 +8,7 @@ import type { RefObject } from "react";
 import type { Screenshot, ExportSize, SelectedElement } from "../../types";
 import type { RenderableDevice } from "../../lib/device-overflow";
 import { RemoveButton } from "./RemoveButton";
+import { ReorderButtons } from "./ReorderButtons";
 import { OverlayImage } from "./OverlayImage";
 import { TextElement } from "./TextElement";
 import { DeviceContainer } from "./DeviceContainer";
@@ -23,6 +24,10 @@ interface ScreenshotCardProps {
   isActive: boolean;
   /** Whether this screenshot can be removed */
   canRemove: boolean;
+  /** Whether this screenshot can move left (not already first) */
+  canMoveLeft: boolean;
+  /** Whether this screenshot can move right (not already last) */
+  canMoveRight: boolean;
   /** Currently selected element */
   selectedElement: SelectedElement | null;
   /** Export size for aspect ratio */
@@ -39,6 +44,10 @@ interface ScreenshotCardProps {
   onSelect: () => void;
   /** Handler for removing this screenshot */
   onRemove: () => void;
+  /** Handler to move this screenshot one position left */
+  onMoveLeft: () => void;
+  /** Handler to move this screenshot one position right */
+  onMoveRight: () => void;
   /** Handler for deselecting elements */
   onDeselect: () => void;
   /** Handler for element mouse down */
@@ -65,6 +74,8 @@ export const ScreenshotCard = ({
   renderableDevices,
   isActive,
   canRemove,
+  canMoveLeft,
+  canMoveRight,
   selectedElement,
   exportSize,
   headlineFontSize,
@@ -73,6 +84,8 @@ export const ScreenshotCard = ({
   getBackgroundStyle,
   onSelect,
   onRemove,
+  onMoveLeft,
+  onMoveRight,
   onDeselect,
   onElementMouseDown,
   onElementMouseUp,
@@ -113,6 +126,16 @@ export const ScreenshotCard = ({
     >
       {/* Remove button */}
       {canRemove && <RemoveButton onRemove={onRemove} />}
+
+      {/* Reorder buttons */}
+      {(canMoveLeft || canMoveRight) && (
+        <ReorderButtons
+          onMoveLeft={onMoveLeft}
+          onMoveRight={onMoveRight}
+          canMoveLeft={canMoveLeft}
+          canMoveRight={canMoveRight}
+        />
+      )}
 
       {/* Content layer */}
       <div className="absolute inset-0 select-none">

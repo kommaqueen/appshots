@@ -35,6 +35,8 @@ export const CanvasPreview = () => {
     setActiveScreenshotId,
     setSelectedElement,
     removeScreenshot,
+    moveScreenshotLeft,
+    moveScreenshotRight,
     handleElementMouseDown,
     handleElementMouseUp,
     getBackgroundStyle,
@@ -93,6 +95,8 @@ export const CanvasPreview = () => {
                 renderableDevices={renderableDevices}
                 isActive={activeScreenshotId === screenshot.id}
                 canRemove={screenshots.length > 1}
+                canMoveLeft={index > 0}
+                canMoveRight={index < screenshots.length - 1}
                 selectedElement={selectedElement}
                 exportSize={exportSize}
                 headlineFontSize={headlineFontSize}
@@ -106,6 +110,8 @@ export const CanvasPreview = () => {
                   }
                 }}
                 onRemove={() => removeScreenshot(screenshot.id)}
+                onMoveLeft={() => moveScreenshotLeft(screenshot.id)}
+                onMoveRight={() => moveScreenshotRight(screenshot.id)}
                 onDeselect={() => setSelectedElement(null)}
                 onElementMouseDown={handleElementMouseDown}
                 onElementMouseUp={handleElementMouseUp}

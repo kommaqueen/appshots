@@ -33,6 +33,7 @@ export { TextElement } from "./TextElement";
 export { OverlayImage } from "./OverlayImage";
 export { DeviceContainer } from "./DeviceContainer";
 export { RemoveButton } from "./RemoveButton";
+export { ReorderButtons } from "./ReorderButtons";
 export { SelectionHandles } from "./SelectionHandles";
 
 // Hooks
