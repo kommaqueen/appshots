@@ -4,7 +4,13 @@
  * Helper functions for computing styles and handling element interactions.
  */
 
-import type { ImageOverlay, SelectedElement, ShadowConfig } from "../../types";
+import type {
+  ImageOverlay,
+  Screenshot,
+  SelectedElement,
+  ShadowConfig,
+} from "../../types";
+import type { RenderableDevice } from "../../lib/device-overflow";
 import { SELECTION_COLORS } from "./constants";
 
 /**
@@ -95,3 +101,41 @@ export const getOverlayImageStyles = (
   zIndex,
   ...getImageSelectionStyles(isSelected),
 });
+
+/**
+ * Resolves the raw x/y position of the currently-dragged element, read
+ * from the same screenshot/device data that's already being rendered.
+ *
+ * @param screenshot - Screenshot data for the active card
+ * @param renderableDevices - Devices visible in this screenshot (including overflow)
+ * @param selectedElement - Currently selected/dragged element info
+ * @returns The element's raw x/y percentages, or null if not resolvable
+ */
+export const resolveDraggedElementCenter = (
+  screenshot: Screenshot,
+  renderableDevices: RenderableDevice[],
+  selectedElement: SelectedElement | null,
+): { x: number; y: number } | null => {
+  if (!selectedElement) return null;
+
+  switch (selectedElement.type) {
+    case "headline":
+      return { x: screenshot.headlineX, y: screenshot.headlineY };
+    case "subheadline":
+      return { x: screenshot.subheadlineX, y: screenshot.subheadlineY };
+    case "image": {
+      const image = screenshot.overlayImages.find(
+        (img) => img.id === selectedElement.id,
+      );
+      return image ? { x: image.x, y: image.y } : null;
+    }
+    case "device": {
+      const entry = renderableDevices.find(
+        (renderable) => renderable.device.id === selectedElement.id,
+      );
+      return entry ? { x: entry.device.x, y: entry.device.y } : null;
+    }
+    default:
+      return null;
+  }
+};

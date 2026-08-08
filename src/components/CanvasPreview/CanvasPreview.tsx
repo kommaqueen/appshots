@@ -44,6 +44,8 @@ export const CanvasPreview = () => {
     previewRef,
     canvasContainerRef,
     selectedElement,
+    isDragging,
+    draggedElementHeightPercent,
     headlineFontSize,
     subheadlineFontSize,
     setPreviewDimensions,
@@ -98,6 +100,8 @@ export const CanvasPreview = () => {
                 canMoveLeft={index > 0}
                 canMoveRight={index < screenshots.length - 1}
                 selectedElement={selectedElement}
+                isDragging={isDragging}
+                draggedElementHeightPercent={draggedElementHeightPercent}
                 exportSize={exportSize}
                 headlineFontSize={headlineFontSize}
                 subheadlineFontSize={subheadlineFontSize}

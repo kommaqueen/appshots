@@ -12,8 +12,14 @@ import { ReorderButtons } from "./ReorderButtons";
 import { OverlayImage } from "./OverlayImage";
 import { TextElement } from "./TextElement";
 import { DeviceContainer } from "./DeviceContainer";
-import { isElementSelected } from "./utils";
+import { AlignmentGuides } from "./AlignmentGuides";
+import { isElementSelected, resolveDraggedElementCenter } from "./utils";
 import { Z_INDEX } from "./constants";
+import {
+  Y_ANCHOR_BY_ELEMENT_TYPE,
+  getVisualCenterPercent,
+  isAtCenterPercent,
+} from "../../lib/alignment-guides";
 
 interface ScreenshotCardProps {
   /** Screenshot data */
@@ -30,6 +36,10 @@ interface ScreenshotCardProps {
   canMoveRight: boolean;
   /** Currently selected element */
   selectedElement: SelectedElement | null;
+  /** Whether an element is currently being dragged */
+  isDragging: boolean;
+  /** Height of the currently-dragged element, as a percentage of the card */
+  draggedElementHeightPercent: number;
   /** Export size for aspect ratio */
   exportSize: ExportSize;
   /** Headline font size in pixels */
@@ -77,6 +87,8 @@ export const ScreenshotCard = ({
   canMoveLeft,
   canMoveRight,
   selectedElement,
+  isDragging,
+  draggedElementHeightPercent,
   exportSize,
   headlineFontSize,
   subheadlineFontSize,
@@ -97,6 +109,24 @@ export const ScreenshotCard = ({
   const frontImages = screenshot.overlayImages.filter(
     (img) => img.layer !== "behind",
   );
+
+  // Alignment guides for the element currently being dragged in this card
+  const showGuides =
+    isActive && isDragging && selectedElement?.screenshotId === screenshot.id;
+  const draggedCenter = showGuides
+    ? resolveDraggedElementCenter(screenshot, renderableDevices, selectedElement)
+    : null;
+  let showVerticalGuide = false;
+  let showHorizontalGuide = false;
+  if (draggedCenter && selectedElement) {
+    const yAnchor = Y_ANCHOR_BY_ELEMENT_TYPE[selectedElement.type];
+    showVerticalGuide = isAtCenterPercent(
+      getVisualCenterPercent(draggedCenter.x, 0, "center"),
+    );
+    showHorizontalGuide = isAtCenterPercent(
+      getVisualCenterPercent(draggedCenter.y, draggedElementHeightPercent, yAnchor),
+    );
+  }
 
   // Handle background click to deselect
   const handleBackgroundMouseDown = (e: React.MouseEvent) => {
@@ -236,6 +266,14 @@ export const ScreenshotCard = ({
             }
           />
         ))}
+
+        {/* Center alignment guides for the actively dragged element */}
+        {(showVerticalGuide || showHorizontalGuide) && (
+          <AlignmentGuides
+            showVertical={showVerticalGuide}
+            showHorizontal={showHorizontalGuide}
+          />
+        )}
       </div>
     </div>
   );

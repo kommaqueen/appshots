@@ -16,6 +16,8 @@ export const Z_INDEX = {
   text: 60,
   /** Overlay images in front of device */
   frontDevice: 100,
+  /** Center alignment guide lines, always above every other layer */
+  guide: 200,
 } as const;
 
 /**
@@ -27,6 +29,13 @@ export const SELECTION_COLORS = {
   shadow: "rgba(139, 92, 246, 0.4)",
   imageOutline: "rgba(255, 255, 255, 0.8)",
 } as const;
+
+/**
+ * Color for center alignment guide lines shown while dragging.
+ * Deliberately distinct from SELECTION_COLORS so guides never get
+ * confused with selection outlines.
+ */
+export const GUIDE_COLOR = "#FF3B8D";
 
 /**
  * Canvas zoom range. 100% is the "fit to view" baseline (today's default

@@ -21,6 +21,10 @@ import type {
 import { devices, exportSizes, gradientPresets } from "../constants";
 import { exportScreenshots } from "../lib/export-utils";
 import {
+  Y_ANCHOR_BY_ELEMENT_TYPE,
+  snapToCenterPercent,
+} from "../lib/alignment-guides";
+import {
   cloneDeviceInstance,
   createDeviceInstance,
   ensureDeviceInstances,
@@ -86,6 +90,7 @@ interface EditorContextType {
   selectedElement: SelectedElement | null;
   setSelectedElement: (element: SelectedElement | null) => void;
   isDragging: boolean;
+  draggedElementHeightPercent: number;
   headlineFontSize: number;
   setHeadlineFontSize: (size: number) => void;
   subheadlineFontSize: number;
@@ -350,6 +355,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   const dragStartPos = useRef({ x: 0, y: 0 });
   const dragStartElementPos = useRef({ x: 0, y: 0 });
   const dragContainerSize = useRef({ width: 0, height: 0 });
+  const dragElementHeightPercent = useRef(0);
+  const [draggedElementHeightPercent, setDraggedElementHeightPercent] =
+    useState(0);
   const rafId = useRef<number | null>(null);
   const pendingUpdate = useRef<{ x: number; y: number } | null>(null);
 
@@ -729,15 +737,26 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     e.preventDefault();
     e.stopPropagation();
 
-    const screenshotElement = (e.currentTarget as HTMLElement).closest(
+    const targetElement = e.currentTarget as HTMLElement;
+    const screenshotElement = targetElement.closest(
       "[data-screenshot-card='true']",
     );
+    let containerHeight = 0;
     if (screenshotElement instanceof HTMLElement) {
       const rect = screenshotElement.getBoundingClientRect();
       dragContainerSize.current = { width: rect.width, height: rect.height };
+      containerHeight = rect.height;
     } else if (previewRef.current) {
       const rect = previewRef.current.getBoundingClientRect();
       dragContainerSize.current = { width: rect.width, height: rect.height };
+      containerHeight = rect.height;
+    }
+
+    if (containerHeight > 0) {
+      const elementRect = targetElement.getBoundingClientRect();
+      const heightPercent = (elementRect.height / containerHeight) * 100;
+      dragElementHeightPercent.current = heightPercent;
+      setDraggedElementHeightPercent(heightPercent);
     }
 
     const targetScreenshot =
@@ -830,8 +849,16 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       const deltaX = ((e.clientX - dragStartPos.current.x) / width) * 100;
       const deltaY = ((e.clientY - dragStartPos.current.y) / height) * 100;
 
-      const newX = dragStartElementPos.current.x + deltaX;
-      const newY = dragStartElementPos.current.y + deltaY;
+      const rawX = dragStartElementPos.current.x + deltaX;
+      const rawY = dragStartElementPos.current.y + deltaY;
+
+      const yAnchor = Y_ANCHOR_BY_ELEMENT_TYPE[selectedElement.type];
+      const newX = snapToCenterPercent(rawX, 0, "center");
+      const newY = snapToCenterPercent(
+        rawY,
+        dragElementHeightPercent.current,
+        yAnchor,
+      );
 
       pendingUpdate.current = { x: newX, y: newY };
 
@@ -1235,6 +1262,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         selectedElement,
         setSelectedElement,
         isDragging,
+        draggedElementHeightPercent,
         headlineFontSize,
         setHeadlineFontSize,
         subheadlineFontSize,
