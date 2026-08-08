@@ -17,18 +17,10 @@ interface LayoutSectionProps {
   device: DeviceInstance;
   /** Active screenshot for text width controls */
   screenshot: Screenshot;
-  /** Headline font size */
-  headlineFontSize: number;
-  /** Subheadline font size */
-  subheadlineFontSize: number;
   /** Update device handler */
   onUpdateDevice: (updates: Partial<DeviceInstance>) => void;
   /** Update screenshot handler */
   onUpdateScreenshot: (updates: Partial<Screenshot>) => void;
-  /** Set headline font size handler */
-  onHeadlineSizeChange: (size: number) => void;
-  /** Set subheadline font size handler */
-  onSubheadlineSizeChange: (size: number) => void;
   /** Saved colors available for reuse */
   savedColors: string[];
   /** Saves a color to the palette */
@@ -47,12 +39,8 @@ interface LayoutSectionProps {
 export const LayoutSection = ({
   device,
   screenshot,
-  headlineFontSize,
-  subheadlineFontSize,
   onUpdateDevice,
   onUpdateScreenshot,
-  onHeadlineSizeChange,
-  onSubheadlineSizeChange,
   savedColors,
   onSaveColor,
   onRemoveColor,
@@ -67,7 +55,7 @@ export const LayoutSection = ({
   const isDesktop = getDeviceSpecById(device.deviceId).kind === "desktop";
 
   return (
-    <SidebarSection title="Layout">
+    <SidebarSection title="Layout" collapsible>
       <div className="space-y-3">
         {/* Device Style Toggle */}
         <div>
@@ -158,24 +146,6 @@ export const LayoutSection = ({
           savedColors={savedColors}
           onSaveColor={onSaveColor}
           onRemoveColor={onRemoveColor}
-        />
-
-        <RangeSlider
-          label="Headline Size"
-          value={headlineFontSize}
-          min={SLIDER_RANGES.headlineSize.min}
-          max={SLIDER_RANGES.headlineSize.max}
-          unit="px"
-          onChange={onHeadlineSizeChange}
-        />
-
-        <RangeSlider
-          label="Subheadline Size"
-          value={subheadlineFontSize}
-          min={SLIDER_RANGES.subheadlineSize.min}
-          max={SLIDER_RANGES.subheadlineSize.max}
-          unit="px"
-          onChange={onSubheadlineSizeChange}
         />
 
         <label className="block">

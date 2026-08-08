@@ -14,6 +14,8 @@ export type { SelectedElement };
 export interface SidebarSectionProps {
   title: string;
   children: React.ReactNode;
+  /** Whether clicking the title toggles the content's visibility (default false) */
+  collapsible?: boolean;
 }
 
 /**

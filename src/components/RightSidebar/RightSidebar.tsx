@@ -144,8 +144,6 @@ export const RightSidebar = () => {
         <LayoutSection
           device={activeDevice}
           screenshot={activeScreenshot}
-          headlineFontSize={headlineFontSize}
-          subheadlineFontSize={subheadlineFontSize}
           onUpdateDevice={(updates) =>
             updateActiveScreenshot({
               devices: activeScreenshot.devices.map((device) =>
@@ -154,8 +152,6 @@ export const RightSidebar = () => {
             })
           }
           onUpdateScreenshot={updateActiveScreenshot}
-          onHeadlineSizeChange={setHeadlineFontSize}
-          onSubheadlineSizeChange={setSubheadlineFontSize}
           savedColors={activeProject.savedColors}
           onSaveColor={addSavedColor}
           onRemoveColor={removeSavedColor}
@@ -164,6 +160,10 @@ export const RightSidebar = () => {
         <ContentSection
           screenshot={activeScreenshot}
           onUpdateScreenshot={updateActiveScreenshot}
+          headlineFontSize={headlineFontSize}
+          subheadlineFontSize={subheadlineFontSize}
+          onHeadlineSizeChange={setHeadlineFontSize}
+          onSubheadlineSizeChange={setSubheadlineFontSize}
         />
 
         <AppearanceSection
