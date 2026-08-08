@@ -9,6 +9,10 @@ export const Route = createRootRoute({
       <TanStackDevtools
         config={{
           position: 'bottom-right',
+          // Default hotkey (Shift+A) fires while typing anywhere in the app,
+          // e.g. typing a capital A into the headline. Gate the whole panel
+          // (trigger + hotkey) behind a URL flag instead.
+          requireUrlFlag: true,
         }}
         plugins={[
           {
