@@ -6,8 +6,8 @@
  * Features:
  * - Position presets for quick device positioning
  * - Device layout controls (size, position, rotation, shadow)
- * - Text content editors (headline, subheadline)
- * - Appearance settings (background, colors, fonts)
+ * - Text content editors (headline, subheadline) with per-field font/color
+ * - Background settings (color, gradient)
  * - Overlay image management
  */
 
@@ -19,7 +19,7 @@ import { ScreenshotImageSection } from "./ScreenshotImageSection";
 import { PositionPresets } from "./PositionPresets";
 import { LayoutSection } from "./LayoutSection";
 import { ContentSection } from "./ContentSection";
-import { AppearanceSection } from "./AppearanceSection";
+import { BackgroundSection } from "./BackgroundSection";
 import { LayersSection } from "./LayersSection";
 import { STYLES } from "./constants";
 
@@ -43,7 +43,7 @@ export const RightSidebar = () => {
     setHeadlineFontSize,
     subheadlineFontSize,
     setSubheadlineFontSize,
-    setIsFontPickerOpen,
+    setFontPickerTarget,
     fileInputRef,
     handleFileUpload,
     overlayImageInputRef,
@@ -106,6 +106,12 @@ export const RightSidebar = () => {
           onSendBackward={sendDeviceBackward}
         />
 
+        <ScreenshotImageSection
+          device={activeDevice}
+          fileInputRef={fileInputRef}
+          onFileUpload={handleFileUpload}
+        />
+
         <LayersSection
           screenshot={activeScreenshot}
           selectedElement={selectedElement}
@@ -122,12 +128,6 @@ export const RightSidebar = () => {
           savedColors={activeProject.savedColors}
           onSaveColor={addSavedColor}
           onRemoveColor={removeSavedColor}
-        />
-
-        <ScreenshotImageSection
-          device={activeDevice}
-          fileInputRef={fileInputRef}
-          onFileUpload={handleFileUpload}
         />
 
         <PositionPresets
@@ -164,13 +164,16 @@ export const RightSidebar = () => {
           subheadlineFontSize={subheadlineFontSize}
           onHeadlineSizeChange={setHeadlineFontSize}
           onSubheadlineSizeChange={setSubheadlineFontSize}
+          onOpenFontPicker={setFontPickerTarget}
+          savedColors={activeProject.savedColors}
+          onSaveColor={addSavedColor}
+          onRemoveColor={removeSavedColor}
         />
 
-        <AppearanceSection
+        <BackgroundSection
           screenshot={activeScreenshot}
           gradientPresets={gradientPresets}
           onUpdateScreenshot={updateActiveScreenshot}
-          onOpenFontPicker={() => setIsFontPickerOpen(true)}
           savedColors={activeProject.savedColors}
           onSaveColor={addSavedColor}
           onRemoveColor={removeSavedColor}

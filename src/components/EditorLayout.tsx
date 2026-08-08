@@ -10,8 +10,8 @@ import { useState } from "react";
 
 export const EditorLayout = () => {
   const {
-    isFontPickerOpen,
-    setIsFontPickerOpen,
+    fontPickerTarget,
+    setFontPickerTarget,
     isStarModalOpen,
     setIsStarModalOpen,
     activeScreenshot,
@@ -49,12 +49,20 @@ export const EditorLayout = () => {
         <CanvasPreview />
         <RightSidebar />
         <FontPicker
-          isOpen={isFontPickerOpen}
-          onClose={() => setIsFontPickerOpen(false)}
-          selectedFontFamily={activeScreenshot.fontFamily}
-          onSelect={(fontFamily: string) =>
-            updateActiveScreenshot({ fontFamily })
+          isOpen={fontPickerTarget !== null}
+          onClose={() => setFontPickerTarget(null)}
+          selectedFontFamily={
+            fontPickerTarget === "headline"
+              ? activeScreenshot.headlineFontFamily
+              : activeScreenshot.subheadlineFontFamily
           }
+          onSelect={(fontFamily: string) => {
+            if (fontPickerTarget === "headline") {
+              updateActiveScreenshot({ headlineFontFamily: fontFamily });
+            } else if (fontPickerTarget === "subheadline") {
+              updateActiveScreenshot({ subheadlineFontFamily: fontFamily });
+            }
+          }}
         />
         <GitHubStarModal
           isOpen={isStarModalOpen}

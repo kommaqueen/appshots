@@ -1206,7 +1206,8 @@ export const exportScreenshots = async ({
       await drawDeviceInstance(ctx, canvas, device, scaleX, localX);
     }
 
-    const fontFamily = `'${screenshot.fontFamily}', sans-serif`;
+    const headlineFontFamily = `'${screenshot.headlineFontFamily}', sans-serif`;
+    const subheadlineFontFamily = `'${screenshot.subheadlineFontFamily}', sans-serif`;
     const exportHeadlineFontSize = (headlineFontSize / 3) * scaleX;
     const exportSubheadlineFontSize = (subheadlineFontSize / 3) * scaleX;
     const lineHeight = 1.1;
@@ -1222,27 +1223,29 @@ export const exportScreenshots = async ({
       y: headlineTextY,
       maxWidth: headlineMaxWidth,
       fontSize: exportHeadlineFontSize,
-      fontFamily,
-      defaultColor: screenshot.textColor,
+      fontFamily: headlineFontFamily,
+      defaultColor: screenshot.headlineTextColor,
       lineHeight,
       textAlign: "center",
       fontWeight: 700,
     });
 
-    const subheadlineX = canvas.width * (screenshot.subheadlineX / 100);
-    const subheadlineTextY = canvas.height * (screenshot.subheadlineY / 100);
+    if (screenshot.subheadlineVisible) {
+      const subheadlineX = canvas.width * (screenshot.subheadlineX / 100);
+      const subheadlineTextY = canvas.height * (screenshot.subheadlineY / 100);
 
-    drawRichText(ctx, screenshot.subheadline, {
-      x: subheadlineX,
-      y: subheadlineTextY,
-      maxWidth: subheadlineMaxWidth,
-      fontSize: exportSubheadlineFontSize,
-      fontFamily,
-      defaultColor: screenshot.textColor,
-      lineHeight,
-      textAlign: "center",
-      fontWeight: 600,
-    });
+      drawRichText(ctx, screenshot.subheadline, {
+        x: subheadlineX,
+        y: subheadlineTextY,
+        maxWidth: subheadlineMaxWidth,
+        fontSize: exportSubheadlineFontSize,
+        fontFamily: subheadlineFontFamily,
+        defaultColor: screenshot.subheadlineTextColor,
+        lineHeight,
+        textAlign: "center",
+        fontWeight: 600,
+      });
+    }
 
     // Draw overlay images in front of device
     await drawOverlayImages("front");

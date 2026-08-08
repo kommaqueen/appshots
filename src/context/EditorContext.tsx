@@ -53,8 +53,8 @@ interface EditorContextType {
   removeSavedColor: (color: string) => void;
 
   // State
-  isFontPickerOpen: boolean;
-  setIsFontPickerOpen: (open: boolean) => void;
+  fontPickerTarget: "headline" | "subheadline" | null;
+  setFontPickerTarget: (target: "headline" | "subheadline" | null) => void;
   isStarModalOpen: boolean;
   setIsStarModalOpen: (open: boolean) => void;
   isLeftSidebarCollapsed: boolean;
@@ -143,6 +143,8 @@ type LegacyScreenshotFields = {
   deviceStyle?: "flat" | "3d";
   device3dRotateY?: number;
   device3dRotateX?: number;
+  fontFamily?: string;
+  textColor?: string;
 };
 
 // Default screenshot for new editors
@@ -160,17 +162,20 @@ const createDefaultScreenshot = (
     headline: "Showcase Your App",
     subheadline:
       "Create stunning App Store screenshots in minutes. Customizable templates, devices, and backgrounds.",
+    subheadlineVisible: true,
     backgroundColor: "#8b5cf6",
     backgroundMode: "solid",
     gradientPresetId: null,
-    textColor: "#ffffff",
+    headlineTextColor: "#ffffff",
+    subheadlineTextColor: "#ffffff",
     headlineX: 50,
     headlineY: 10,
     headlineWidth: 80,
     subheadlineX: 50,
     subheadlineY: 18,
     subheadlineWidth: 80,
-    fontFamily: "Inter",
+    headlineFontFamily: "Inter",
+    subheadlineFontFamily: "Inter",
     overlayImages: [],
     devices: [defaultDevice],
     activeDeviceId: defaultDevice.id,
@@ -191,6 +196,8 @@ const normalizeScreenshot = (
     deviceStyle: _legacyDeviceStyle,
     device3dRotateY: _legacyDevice3dRotateY,
     device3dRotateX: _legacyDevice3dRotateX,
+    fontFamily: legacyFontFamily,
+    textColor: legacyTextColor,
     ...rest
   } = screenshot;
   const baseScreenshot = createDefaultScreenshot(fallbackDeviceId, fallbackColorId);
@@ -206,6 +213,15 @@ const normalizeScreenshot = (
     overlayImages: screenshot.overlayImages ?? [],
     devices: deviceInstances,
     activeDeviceId,
+    subheadlineVisible: screenshot.subheadlineVisible ?? true,
+    headlineFontFamily:
+      screenshot.headlineFontFamily ?? legacyFontFamily ?? baseScreenshot.headlineFontFamily,
+    subheadlineFontFamily:
+      screenshot.subheadlineFontFamily ?? legacyFontFamily ?? baseScreenshot.subheadlineFontFamily,
+    headlineTextColor:
+      screenshot.headlineTextColor ?? legacyTextColor ?? baseScreenshot.headlineTextColor,
+    subheadlineTextColor:
+      screenshot.subheadlineTextColor ?? legacyTextColor ?? baseScreenshot.subheadlineTextColor,
   };
 };
 
@@ -282,7 +298,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     projects.find((p) => p.id === activeProjectId) || projects[0];
 
   // Initialize state from persisted values or defaults
-  const [isFontPickerOpen, setIsFontPickerOpen] = useState(false);
+  const [fontPickerTarget, setFontPickerTarget] = useState<
+    "headline" | "subheadline" | null
+  >(null);
   const [isStarModalOpen, setIsStarModalOpen] = useState(false);
   const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(
     persistedState?.uiPreferences?.leftSidebarCollapsed ?? false,
@@ -559,17 +577,20 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       id: generateId(),
       headline: "New Screenshot",
       subheadline: "Add your description here",
+      subheadlineVisible: activeScreenshot.subheadlineVisible,
       backgroundColor: activeScreenshot.backgroundColor,
       backgroundMode: activeScreenshot.backgroundMode,
       gradientPresetId: activeScreenshot.gradientPresetId,
-      textColor: activeScreenshot.textColor,
+      headlineTextColor: activeScreenshot.headlineTextColor,
+      subheadlineTextColor: activeScreenshot.subheadlineTextColor,
       headlineX: 50,
       headlineY: 10,
       headlineWidth: 80,
       subheadlineX: 50,
       subheadlineY: 18,
       subheadlineWidth: 80,
-      fontFamily: activeScreenshot.fontFamily,
+      headlineFontFamily: activeScreenshot.headlineFontFamily,
+      subheadlineFontFamily: activeScreenshot.subheadlineFontFamily,
       overlayImages: [],
       devices: activeScreenshot.devices.map((device) =>
         cloneDeviceInstance(device, { id: generateId() }),
@@ -1062,8 +1083,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         addSavedColor,
         removeSavedColor,
 
-        isFontPickerOpen,
-        setIsFontPickerOpen,
+        fontPickerTarget,
+        setFontPickerTarget,
         isStarModalOpen,
         setIsStarModalOpen,
         isLeftSidebarCollapsed,

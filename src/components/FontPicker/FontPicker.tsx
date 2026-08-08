@@ -45,8 +45,8 @@ interface FontPickerProps {
  *
  * @example
  * <FontPicker
- *   isOpen={isFontPickerOpen}
- *   onClose={() => setIsFontPickerOpen(false)}
+ *   isOpen={fontPickerTarget !== null}
+ *   onClose={() => setFontPickerTarget(null)}
  *   selectedFontFamily={currentFont}
  *   onSelect={(font) => updateFont(font)}
  * />

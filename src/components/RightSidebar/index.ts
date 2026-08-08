@@ -16,7 +16,7 @@
  * import {
  *   LayoutSection,
  *   ContentSection,
- *   AppearanceSection,
+ *   BackgroundSection,
  *   RangeSlider,
  *   Toggle,
  * } from './components/RightSidebar';
@@ -29,7 +29,7 @@ export { RightSidebar } from "./RightSidebar";
 export { PositionPresets } from "./PositionPresets";
 export { LayoutSection } from "./LayoutSection";
 export { ContentSection } from "./ContentSection";
-export { AppearanceSection } from "./AppearanceSection";
+export { BackgroundSection } from "./BackgroundSection";
 export { LayersSection } from "./LayersSection";
 
 // Sub-components

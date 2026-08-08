@@ -166,8 +166,8 @@ export const ScreenshotCard = ({
           y={screenshot.headlineY}
           width={screenshot.headlineWidth}
           fontSize={headlineFontSize / 3}
-          color={screenshot.textColor}
-          fontFamily={screenshot.fontFamily}
+          color={screenshot.headlineTextColor}
+          fontFamily={screenshot.headlineFontFamily}
           isSelected={
             isActive &&
             isElementSelected(selectedElement, "headline", screenshot.id)
@@ -177,24 +177,26 @@ export const ScreenshotCard = ({
         />
 
         {/* Subheadline */}
-        <TextElement
-          type="subheadline"
-          content={screenshot.subheadline}
-          x={screenshot.subheadlineX}
-          y={screenshot.subheadlineY}
-          width={screenshot.subheadlineWidth}
-          fontSize={subheadlineFontSize / 3}
-          color={screenshot.textColor}
-          fontFamily={screenshot.fontFamily}
-          isSelected={
-            isActive &&
-            isElementSelected(selectedElement, "subheadline", screenshot.id)
-          }
-          isInteractive={isActive}
-          onMouseDown={(e) =>
-            onElementMouseDown(e, "subheadline", screenshot.id)
-          }
-        />
+        {screenshot.subheadlineVisible && (
+          <TextElement
+            type="subheadline"
+            content={screenshot.subheadline}
+            x={screenshot.subheadlineX}
+            y={screenshot.subheadlineY}
+            width={screenshot.subheadlineWidth}
+            fontSize={subheadlineFontSize / 3}
+            color={screenshot.subheadlineTextColor}
+            fontFamily={screenshot.subheadlineFontFamily}
+            isSelected={
+              isActive &&
+              isElementSelected(selectedElement, "subheadline", screenshot.id)
+            }
+            isInteractive={isActive}
+            onMouseDown={(e) =>
+              onElementMouseDown(e, "subheadline", screenshot.id)
+            }
+          />
+        )}
 
         {/* Devices, including visible overflow from neighboring screenshots */}
         {renderableDevices.map(({ device, localX, ownerScreenshotId }, index) => (
