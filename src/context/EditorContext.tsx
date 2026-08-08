@@ -108,7 +108,7 @@ interface EditorContextType {
   selectedDevice: DeviceSpec;
   selectedColor: DeviceColor;
   activeScreenshot: Screenshot;
-  activeDevice: DeviceInstance;
+  activeDevice: DeviceInstance | undefined;
   exportSize: ExportSize;
 
   // Actions
@@ -144,6 +144,7 @@ interface EditorContextType {
   bringImageToFront: (imageId: string) => void;
   sendImageToBack: (imageId: string) => void;
   handleFileUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  removeDeviceImage: (deviceId: string) => void;
   handleExport: () => void;
   getBackgroundStyle: (screenshot: Screenshot) => string;
   resetEditor: () => void;
@@ -721,9 +722,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       devices: activeScreenshot.devices.map((device) =>
         cloneDeviceInstance(device, { id: generateId() }),
       ),
-      activeDeviceId: activeScreenshot.devices[0]?.id ?? generateId(),
+      activeDeviceId: "",
     };
-    newScreenshot.activeDeviceId = newScreenshot.devices[0].id;
+    newScreenshot.activeDeviceId = newScreenshot.devices[0]?.id ?? "";
     setScreenshots([...screenshots, newScreenshot]);
     setActiveScreenshotId(newScreenshot.id);
   };
@@ -1073,14 +1074,12 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeDevice = (deviceId: string) => {
-    if (activeScreenshot.devices.length <= 1) return;
-
     const nextDevices = activeScreenshot.devices.filter(
       (device) => device.id !== deviceId,
     );
     const nextActiveDeviceId =
       activeScreenshot.activeDeviceId === deviceId
-        ? nextDevices[Math.max(0, nextDevices.length - 1)].id
+        ? (nextDevices[nextDevices.length - 1]?.id ?? "")
         : activeScreenshot.activeDeviceId;
 
     updateActiveScreenshot({
@@ -1093,11 +1092,15 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       selectedElement.screenshotId === activeScreenshot.id &&
       selectedElement.id === deviceId
     ) {
-      setSelectedElement({
-        type: "device",
-        id: nextActiveDeviceId,
-        screenshotId: activeScreenshot.id,
-      });
+      setSelectedElement(
+        nextActiveDeviceId
+          ? {
+              type: "device",
+              id: nextActiveDeviceId,
+              screenshotId: activeScreenshot.id,
+            }
+          : null,
+      );
     }
   };
 
@@ -1165,7 +1168,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    if (!file || !activeDevice) return;
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result;
@@ -1181,6 +1184,14 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     };
     reader.readAsDataURL(file);
     event.target.value = "";
+  };
+
+  const removeDeviceImage = (deviceId: string) => {
+    updateActiveScreenshot({
+      devices: activeScreenshot.devices.map((device) =>
+        device.id === deviceId ? { ...device, screenshotSrc: null } : device,
+      ),
+    });
   };
 
   const getBackgroundStyle = (screenshot: Screenshot) => {
@@ -1302,6 +1313,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         bringImageToFront,
         sendImageToBack,
         handleFileUpload,
+        removeDeviceImage,
         handleExport,
         getBackgroundStyle,
         resetEditor,

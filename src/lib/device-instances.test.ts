@@ -125,4 +125,14 @@ describe("ensureDeviceInstances", () => {
     });
     expect(activeDeviceId).toBe("device-a");
   });
+
+  it("preserves an explicitly empty device array instead of reinjecting a default", () => {
+    const { devices, activeDeviceId } = ensureDeviceInstances({
+      devices: [],
+      activeDeviceId: "missing-device",
+    });
+
+    expect(devices).toHaveLength(0);
+    expect(activeDeviceId).toBe("");
+  });
 });

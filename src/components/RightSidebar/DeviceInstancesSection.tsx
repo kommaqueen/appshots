@@ -30,6 +30,13 @@ export const DeviceInstancesSection = ({
         Drag a device past the left or right edge to span adjacent screenshots.
       </p>
 
+      {screenshot.devices.length === 0 && (
+        <p className="text-[11px] leading-4 text-gray-500">
+          No device frame on this screenshot. Add a plain image instead via
+          Layers → Add Image below.
+        </p>
+      )}
+
       <div className="space-y-2 mt-3">
         {screenshot.devices.map((device, index) => {
           const spec = getDeviceSpecById(device.deviceId);
@@ -81,7 +88,6 @@ export const DeviceInstancesSection = ({
                     e.stopPropagation();
                     onRemoveDevice(device.id);
                   }}
-                  disabled={screenshot.devices.length === 1}
                   className={STYLES.iconButtonDelete}
                   title="Remove"
                 >

@@ -50,6 +50,7 @@ export const RightSidebar = () => {
     setFontPickerTarget,
     fileInputRef,
     handleFileUpload,
+    removeDeviceImage,
     overlayImageInputRef,
     addOverlayImage,
     selectedElement,
@@ -130,11 +131,14 @@ export const RightSidebar = () => {
           onSendBackward={sendDeviceBackward}
         />
 
-        <ScreenshotImageSection
-          device={activeDevice}
-          fileInputRef={fileInputRef}
-          onFileUpload={handleFileUpload}
-        />
+        {activeDevice && (
+          <ScreenshotImageSection
+            device={activeDevice}
+            fileInputRef={fileInputRef}
+            onFileUpload={handleFileUpload}
+            onRemoveImage={removeDeviceImage}
+          />
+        )}
 
         <LayersSection
           screenshot={activeScreenshot}
@@ -154,32 +158,36 @@ export const RightSidebar = () => {
           onRemoveColor={removeSavedColor}
         />
 
-        <PositionPresets
-          device={activeDevice}
-          onUpdateDevice={(updates) =>
-            updateActiveScreenshot({
-              devices: activeScreenshot.devices.map((device) =>
-                device.id === activeDevice.id ? { ...device, ...updates } : device,
-              ),
-            })
-          }
-        />
+        {activeDevice && (
+          <PositionPresets
+            device={activeDevice}
+            onUpdateDevice={(updates) =>
+              updateActiveScreenshot({
+                devices: activeScreenshot.devices.map((device) =>
+                  device.id === activeDevice.id ? { ...device, ...updates } : device,
+                ),
+              })
+            }
+          />
+        )}
 
-        <LayoutSection
-          device={activeDevice}
-          screenshot={activeScreenshot}
-          onUpdateDevice={(updates) =>
-            updateActiveScreenshot({
-              devices: activeScreenshot.devices.map((device) =>
-                device.id === activeDevice.id ? { ...device, ...updates } : device,
-              ),
-            })
-          }
-          onUpdateScreenshot={updateActiveScreenshot}
-          savedColors={activeProject.savedColors}
-          onSaveColor={addSavedColor}
-          onRemoveColor={removeSavedColor}
-        />
+        {activeDevice && (
+          <LayoutSection
+            device={activeDevice}
+            screenshot={activeScreenshot}
+            onUpdateDevice={(updates) =>
+              updateActiveScreenshot({
+                devices: activeScreenshot.devices.map((device) =>
+                  device.id === activeDevice.id ? { ...device, ...updates } : device,
+                ),
+              })
+            }
+            onUpdateScreenshot={updateActiveScreenshot}
+            savedColors={activeProject.savedColors}
+            onSaveColor={addSavedColor}
+            onRemoveColor={removeSavedColor}
+          />
+        )}
 
         <ContentSection
           screenshot={activeScreenshot}

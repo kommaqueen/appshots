@@ -133,47 +133,50 @@ export const ensureDeviceInstances = (
         )
     : [];
 
-  const devicesList =
-    normalizedDevices.length > 0
-      ? normalizedDevices
-      : [
-          createDeviceInstance({
-            deviceId: fallbackDevice.id,
-            colorId: fallbackColor.id,
-            screenshotSrc: screenshot.screenshotSrc ?? null,
-            scale:
-              typeof screenshot.deviceScale === "number"
-                ? screenshot.deviceScale
-                : undefined,
-            y:
-              typeof screenshot.deviceOffsetY === "number"
-                ? screenshot.deviceOffsetY
-                : undefined,
-            rotation:
-              typeof screenshot.deviceRotation === "number"
-                ? screenshot.deviceRotation
-                : undefined,
-            shadow: screenshot.deviceShadow,
-            style:
-              screenshot.deviceStyle === "3d" || screenshot.deviceStyle === "flat"
-                ? screenshot.deviceStyle
-                : undefined,
-            rotateY:
-              typeof screenshot.device3dRotateY === "number"
-                ? screenshot.device3dRotateY
-                : undefined,
-            rotateX:
-              typeof screenshot.device3dRotateX === "number"
-                ? screenshot.device3dRotateX
-                : undefined,
-          }),
-        ];
+  // An explicit `devices` array (even empty) means the screenshot has already
+  // been migrated — respect it as-is so a user's "removed all devices" choice
+  // sticks. Only reconstruct a single legacy device from the old flat fields
+  // when `devices` was never an array at all (pre-migration data).
+  const devicesList = Array.isArray(screenshot.devices)
+    ? normalizedDevices
+    : [
+        createDeviceInstance({
+          deviceId: fallbackDevice.id,
+          colorId: fallbackColor.id,
+          screenshotSrc: screenshot.screenshotSrc ?? null,
+          scale:
+            typeof screenshot.deviceScale === "number"
+              ? screenshot.deviceScale
+              : undefined,
+          y:
+            typeof screenshot.deviceOffsetY === "number"
+              ? screenshot.deviceOffsetY
+              : undefined,
+          rotation:
+            typeof screenshot.deviceRotation === "number"
+              ? screenshot.deviceRotation
+              : undefined,
+          shadow: screenshot.deviceShadow,
+          style:
+            screenshot.deviceStyle === "3d" || screenshot.deviceStyle === "flat"
+              ? screenshot.deviceStyle
+              : undefined,
+          rotateY:
+            typeof screenshot.device3dRotateY === "number"
+              ? screenshot.device3dRotateY
+              : undefined,
+          rotateX:
+            typeof screenshot.device3dRotateX === "number"
+              ? screenshot.device3dRotateX
+              : undefined,
+        }),
+      ];
 
   const activeDeviceId =
     typeof screenshot.activeDeviceId === "string" &&
     devicesList.some((device) => device.id === screenshot.activeDeviceId)
       ? screenshot.activeDeviceId
-      : devicesList[0].id;
+      : (devicesList[0]?.id ?? "");
 
   return { devices: devicesList, activeDeviceId };
 };
