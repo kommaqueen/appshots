@@ -9,6 +9,7 @@ import type { Screenshot, ExportSize, SelectedElement } from "../../types";
 import type { RenderableDevice } from "../../lib/device-overflow";
 import { RemoveButton } from "./RemoveButton";
 import { ReorderButtons } from "./ReorderButtons";
+import { ExportSingleButton } from "./ExportSingleButton";
 import { OverlayImage } from "./OverlayImage";
 import { TextElement } from "./TextElement";
 import { DeviceContainer } from "./DeviceContainer";
@@ -54,6 +55,8 @@ interface ScreenshotCardProps {
   onSelect: () => void;
   /** Handler for removing this screenshot */
   onRemove: () => void;
+  /** Handler for exporting this screenshot alone */
+  onExport: () => void;
   /** Handler to move this screenshot one position left */
   onMoveLeft: () => void;
   /** Handler to move this screenshot one position right */
@@ -96,6 +99,7 @@ export const ScreenshotCard = ({
   getBackgroundStyle,
   onSelect,
   onRemove,
+  onExport,
   onMoveLeft,
   onMoveRight,
   onDeselect,
@@ -156,6 +160,9 @@ export const ScreenshotCard = ({
     >
       {/* Remove button */}
       {canRemove && <RemoveButton onRemove={onRemove} />}
+
+      {/* Export this screenshot alone */}
+      <ExportSingleButton onExport={onExport} />
 
       {/* Reorder buttons */}
       {(canMoveLeft || canMoveRight) && (

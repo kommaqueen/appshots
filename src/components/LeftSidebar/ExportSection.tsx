@@ -8,6 +8,7 @@ import type { ExportSize } from "../../types";
 import { SidebarSection } from "./SidebarSection";
 import { SelectionButton } from "./SelectionButton";
 import { STYLES } from "./constants";
+import { Toggle } from "../RightSidebar/Toggle";
 
 interface ExportSectionProps {
   /** Available export sizes */
@@ -16,8 +17,12 @@ interface ExportSectionProps {
   selectedSizeId: string;
   /** Number of screenshots to export */
   screenshotCount: number;
+  /** Whether exported PNGs should have their alpha channel removed */
+  flattenAlpha: boolean;
   /** Handler for size selection */
   onSizeSelect: (sizeId: string) => void;
+  /** Handler for the alpha-flattening toggle */
+  onFlattenAlphaChange: (flatten: boolean) => void;
   /** Handler for export action */
   onExport: () => void;
 }
@@ -43,7 +48,9 @@ export const ExportSection = ({
   exportSizes,
   selectedSizeId,
   screenshotCount,
+  flattenAlpha,
   onSizeSelect,
+  onFlattenAlphaChange,
   onExport,
 }: ExportSectionProps) => (
   <SidebarSection title="Export">
@@ -58,6 +65,12 @@ export const ExportSection = ({
         />
       ))}
     </div>
+
+    <Toggle
+      label="Remove alpha channel (App Store requirement)"
+      enabled={flattenAlpha}
+      onChange={onFlattenAlphaChange}
+    />
 
     {/* Export button */}
     <button onClick={onExport} className={STYLES.primaryButton}>

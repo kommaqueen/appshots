@@ -39,6 +39,8 @@ export const LeftSidebar = () => {
     selectedDevice,
     exportSizeId,
     setExportSizeId,
+    flattenAlpha,
+    setFlattenAlpha,
     handleExport,
     screenshots,
     isLeftSidebarCollapsed,
@@ -114,7 +116,9 @@ export const LeftSidebar = () => {
               exportSizes={filteredExportSizes}
               selectedSizeId={exportSizeId}
               screenshotCount={screenshots.length}
+              flattenAlpha={flattenAlpha}
               onSizeSelect={setExportSizeId}
+              onFlattenAlphaChange={setFlattenAlpha}
               onExport={handleExport}
             />
           </div>

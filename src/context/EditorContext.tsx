@@ -83,6 +83,8 @@ interface EditorContextType {
   setSelectedColorId: (id: string) => void;
   exportSizeId: string;
   setExportSizeId: (id: string) => void;
+  flattenAlpha: boolean;
+  setFlattenAlpha: (flatten: boolean) => void;
   screenshots: Screenshot[];
   setScreenshots: (screenshots: Screenshot[]) => void;
   activeScreenshotId: string;
@@ -146,6 +148,7 @@ interface EditorContextType {
   handleFileUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
   removeDeviceImage: (deviceId: string) => void;
   handleExport: () => void;
+  handleExportSingle: (screenshotId: string) => void;
   getBackgroundStyle: (screenshot: Screenshot) => string;
   resetEditor: () => void;
 }
@@ -320,6 +323,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     "headline" | "subheadline" | null
   >(null);
   const [isStarModalOpen, setIsStarModalOpen] = useState(false);
+  const [flattenAlpha, setFlattenAlpha] = useState(true);
   const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(
     persistedState?.uiPreferences?.leftSidebarCollapsed ?? false,
   );
@@ -1211,6 +1215,21 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       previewDimensions,
       headlineFontSize,
       subheadlineFontSize,
+      flattenAlpha,
+    });
+    setIsStarModalOpen(true);
+  };
+
+  const handleExportSingle = (screenshotId: string) => {
+    const screenshot = screenshots.find((s) => s.id === screenshotId);
+    if (!screenshot) return;
+    void exportScreenshots({
+      screenshots: [screenshot],
+      exportSize,
+      previewDimensions,
+      headlineFontSize,
+      subheadlineFontSize,
+      flattenAlpha,
     });
     setIsStarModalOpen(true);
   };
@@ -1266,6 +1285,8 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         setSelectedColorId,
         exportSizeId,
         setExportSizeId,
+        flattenAlpha,
+        setFlattenAlpha,
         screenshots,
         setScreenshots,
         activeScreenshotId,
@@ -1315,6 +1336,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         handleFileUpload,
         removeDeviceImage,
         handleExport,
+        handleExportSingle,
         getBackgroundStyle,
         resetEditor,
       }}

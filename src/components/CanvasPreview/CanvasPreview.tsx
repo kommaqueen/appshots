@@ -50,6 +50,7 @@ export const CanvasPreview = () => {
     subheadlineFontSize,
     setPreviewDimensions,
     exportSize,
+    handleExportSingle,
   } = useEditor();
 
   // Track preview dimensions for export scaling
@@ -114,6 +115,7 @@ export const CanvasPreview = () => {
                   }
                 }}
                 onRemove={() => removeScreenshot(screenshot.id)}
+                onExport={() => handleExportSingle(screenshot.id)}
                 onMoveLeft={() => moveScreenshotLeft(screenshot.id)}
                 onMoveRight={() => moveScreenshotRight(screenshot.id)}
                 onDeselect={() => setSelectedElement(null)}

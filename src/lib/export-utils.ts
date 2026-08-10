@@ -17,7 +17,134 @@ interface ExportOptions {
   previewDimensions: { width: number; height: number };
   headlineFontSize: number;
   subheadlineFontSize: number;
+  flattenAlpha: boolean;
 }
+
+/**
+ * Convert a Blob to a data URL
+ */
+const blobToDataURL = (blob: Blob): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+const concatBytes = (...arrays: Uint8Array[]): Uint8Array => {
+  const total = arrays.reduce((sum, a) => sum + a.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const a of arrays) {
+    out.set(a, offset);
+    offset += a.length;
+  }
+  return out;
+};
+
+const uint32BE = (value: number): Uint8Array => {
+  const buf = new Uint8Array(4);
+  new DataView(buf.buffer).setUint32(0, value, false);
+  return buf;
+};
+
+let crc32Table: Uint32Array | null = null;
+const crc32 = (bytes: Uint8Array): number => {
+  if (!crc32Table) {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      table[n] = c;
+    }
+    crc32Table = table;
+  }
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = crc32Table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+};
+
+const pngChunk = (type: string, data: Uint8Array): Uint8Array => {
+  const typeBytes = new TextEncoder().encode(type);
+  const crc = uint32BE(crc32(concatBytes(typeBytes, data)));
+  return concatBytes(uint32BE(data.length), typeBytes, data, crc);
+};
+
+/**
+ * Zlib-deflate raw bytes using the browser's native CompressionStream.
+ * The "deflate" format produces zlib-wrapped output, which is what PNG's
+ * IDAT chunk requires.
+ */
+const deflateZlib = async (data: Uint8Array): Promise<Uint8Array> => {
+  const stream = new CompressionStream("deflate");
+  const writer = stream.writable.getWriter();
+  void writer.write(data as BufferSource);
+  void writer.close();
+  const chunks: Uint8Array[] = [];
+  const reader = stream.readable.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+  }
+  return concatBytes(...chunks);
+};
+
+const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+
+/**
+ * Re-encodes a canvas as a true RGB PNG (color type 2) with no alpha channel.
+ *
+ * `canvas.toDataURL("image/png")` always emits RGBA (color type 6) in
+ * Chromium, even when the context was created with `{ alpha: false }` and
+ * every pixel is fully opaque — that flag only affects internal compositing,
+ * not the exported file format. App Store Connect rejects screenshots that
+ * carry an alpha channel, so when it's fully opaque we drop the channel by
+ * hand rather than relying on toDataURL.
+ */
+const canvasToOpaquePngDataURL = async (
+  canvas: HTMLCanvasElement,
+): Promise<string> => {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D context unavailable");
+
+  const { width, height } = canvas;
+  const { data } = ctx.getImageData(0, 0, width, height);
+
+  const stride = width * 3;
+  const raw = new Uint8Array((stride + 1) * height);
+  let ri = 0;
+  let si = 0;
+  for (let y = 0; y < height; y++) {
+    raw[ri++] = 0; // filter type: None
+    for (let x = 0; x < width; x++) {
+      raw[ri++] = data[si];
+      raw[ri++] = data[si + 1];
+      raw[ri++] = data[si + 2];
+      si += 4;
+    }
+  }
+
+  const idatData = await deflateZlib(raw);
+  const ihdrData = concatBytes(
+    uint32BE(width),
+    uint32BE(height),
+    new Uint8Array([8, 2, 0, 0, 0]), // 8-bit depth, color type 2 (RGB truecolor)
+  );
+
+  const png = concatBytes(
+    PNG_SIGNATURE,
+    pngChunk("IHDR", ihdrData),
+    pngChunk("IDAT", idatData),
+    pngChunk("IEND", new Uint8Array(0)),
+  );
+
+  return blobToDataURL(new Blob([png as BlobPart], { type: "image/png" }));
+};
 
 /**
  * Convert data URL to Blob
@@ -1107,6 +1234,7 @@ export const exportScreenshots = async ({
   previewDimensions,
   headlineFontSize,
   subheadlineFontSize,
+  flattenAlpha,
 }: ExportOptions) => {
   // Wait for fonts to be loaded before exporting
   await document.fonts.ready;
@@ -1251,7 +1379,9 @@ export const exportScreenshots = async ({
     await drawOverlayImages("front");
 
     // Add to exported files
-    const dataURL = canvas.toDataURL("image/png");
+    const dataURL = flattenAlpha
+      ? await canvasToOpaquePngDataURL(canvas)
+      : canvas.toDataURL("image/png");
     exportedFiles.push({ name: filename, data: dataURL });
   }
 
