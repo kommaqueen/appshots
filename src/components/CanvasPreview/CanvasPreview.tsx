@@ -48,6 +48,7 @@ export const CanvasPreview = () => {
     draggedElementHeightPercent,
     headlineFontSize,
     subheadlineFontSize,
+    previewDimensions,
     setPreviewDimensions,
     exportSize,
     handleExportSingle,
@@ -59,6 +60,14 @@ export const CanvasPreview = () => {
     onResize: setPreviewDimensions,
     deps: [activeScreenshotId],
   });
+
+  // Live text needs the same preview-width-to-export-width ratio the
+  // exporter uses, so it rescales with the actual rendered card size
+  // instead of assuming a fixed 1/3 preview scale.
+  const textScale =
+    previewDimensions.width > 0
+      ? previewDimensions.width / exportSize.width
+      : 1 / 3;
 
   const [zoom, setZoom] = useState(ZOOM_DEFAULT);
   const handleZoomIn = () => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP));
@@ -106,6 +115,7 @@ export const CanvasPreview = () => {
                 exportSize={exportSize}
                 headlineFontSize={headlineFontSize}
                 subheadlineFontSize={subheadlineFontSize}
+                textScale={textScale}
                 previewRef={previewRef}
                 getBackgroundStyle={getBackgroundStyle}
                 onSelect={() => {

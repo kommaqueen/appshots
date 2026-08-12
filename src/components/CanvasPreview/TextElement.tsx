@@ -5,8 +5,9 @@
  */
 
 import type React from "react";
+import { useLayoutEffect, useRef } from "react";
 import { getTextSelectionStyles } from "./utils";
-import { Z_INDEX } from "./constants";
+import { TEXT_ELEMENT_PADDING_PX, Z_INDEX } from "./constants";
 import { normalizeRichTextHighlights } from "../../lib/rich-text-highlight";
 
 interface TextElementProps {
@@ -32,6 +33,8 @@ interface TextElementProps {
   isInteractive: boolean;
   /** Handler for mouse down event */
   onMouseDown: (e: React.MouseEvent) => void;
+  /** Called with the element's rendered content height (px, padding excluded) whenever it changes */
+  onHeightChange?: (heightPx: number) => void;
 }
 
 /**
@@ -69,12 +72,33 @@ export const TextElement = ({
   isSelected,
   isInteractive,
   onMouseDown,
+  onHeightChange,
 }: TextElementProps) => {
   const isHeadline = type === "headline";
   const normalizedContent = normalizeRichTextHighlights(content);
+  const elementRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const node = elementRef.current;
+    if (!node || !onHeightChange) return;
+
+    const measure = () => {
+      const contentHeight = Math.max(
+        0,
+        node.getBoundingClientRect().height - TEXT_ELEMENT_PADDING_PX * 2,
+      );
+      onHeightChange(contentHeight);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [onHeightChange]);
 
   return (
     <div
+      ref={elementRef}
       data-draggable-element={type}
       className={`absolute cursor-move text-center select-none whitespace-pre-wrap overflow-hidden ${
         isHeadline ? "font-bold" : "font-semibold"
@@ -92,7 +116,7 @@ export const TextElement = ({
         wordWrap: "break-word",
         overflowWrap: "break-word",
         zIndex: Z_INDEX.text,
-        padding: "4px",
+        padding: `${TEXT_ELEMENT_PADDING_PX}px`,
         borderRadius: "4px",
         ...getTextSelectionStyles(isSelected),
       }}

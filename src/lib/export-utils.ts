@@ -7,6 +7,7 @@ import type {
 } from "../types";
 import { gradientPresets } from "../constants";
 import { drawRichText } from "./rich-text-canvas";
+import { getEffectiveSubheadlineYPercent } from "./text-stacking";
 import { getDeviceColorById, getDeviceSpecById } from "./device-instances";
 import { getRenderableDevicesForScreenshot } from "./device-overflow";
 import JSZip from "jszip";
@@ -1336,8 +1337,8 @@ export const exportScreenshots = async ({
 
     const headlineFontFamily = `'${screenshot.headlineFontFamily}', sans-serif`;
     const subheadlineFontFamily = `'${screenshot.subheadlineFontFamily}', sans-serif`;
-    const exportHeadlineFontSize = (headlineFontSize / 3) * scaleX;
-    const exportSubheadlineFontSize = (subheadlineFontSize / 3) * scaleX;
+    const exportHeadlineFontSize = headlineFontSize;
+    const exportSubheadlineFontSize = subheadlineFontSize;
     const lineHeight = 1.1;
     const headlineMaxWidth =
       canvas.width * (screenshot.headlineWidth / 100) - paddingX;
@@ -1346,7 +1347,7 @@ export const exportScreenshots = async ({
     const headlineX = canvas.width * (screenshot.headlineX / 100);
     const headlineTextY = canvas.height * (screenshot.headlineY / 100);
 
-    drawRichText(ctx, screenshot.headline, {
+    const headlineHeightPx = drawRichText(ctx, screenshot.headline, {
       x: headlineX,
       y: headlineTextY,
       maxWidth: headlineMaxWidth,
@@ -1360,7 +1361,14 @@ export const exportScreenshots = async ({
 
     if (screenshot.subheadlineVisible) {
       const subheadlineX = canvas.width * (screenshot.subheadlineX / 100);
-      const subheadlineTextY = canvas.height * (screenshot.subheadlineY / 100);
+      const headlineHeightPercent = (headlineHeightPx / canvas.height) * 100;
+      const effectiveSubheadlineYPercent = getEffectiveSubheadlineYPercent(
+        screenshot.headlineY,
+        headlineHeightPercent,
+        screenshot.subheadlineY,
+      );
+      const subheadlineTextY =
+        canvas.height * (effectiveSubheadlineYPercent / 100);
 
       drawRichText(ctx, screenshot.subheadline, {
         x: subheadlineX,

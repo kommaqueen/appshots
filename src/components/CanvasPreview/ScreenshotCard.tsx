@@ -4,7 +4,7 @@
  * Individual screenshot preview card with all interactive elements.
  */
 
-import type { RefObject } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import type { Screenshot, ExportSize, SelectedElement } from "../../types";
 import type { RenderableDevice } from "../../lib/device-overflow";
 import { RemoveButton } from "./RemoveButton";
@@ -21,6 +21,7 @@ import {
   getVisualCenterPercent,
   isAtCenterPercent,
 } from "../../lib/alignment-guides";
+import { getEffectiveSubheadlineYPercent } from "../../lib/text-stacking";
 
 interface ScreenshotCardProps {
   /** Screenshot data */
@@ -47,6 +48,8 @@ interface ScreenshotCardProps {
   headlineFontSize: number;
   /** Subheadline font size in pixels */
   subheadlineFontSize: number;
+  /** Ratio of the rendered preview card width to the export width, applied to text font sizes */
+  textScale: number;
   /** Ref for preview element (only attached to active screenshot) */
   previewRef: RefObject<HTMLDivElement | null>;
   /** Background style getter */
@@ -95,6 +98,7 @@ export const ScreenshotCard = ({
   exportSize,
   headlineFontSize,
   subheadlineFontSize,
+  textScale,
   previewRef,
   getBackgroundStyle,
   onSelect,
@@ -140,6 +144,22 @@ export const ScreenshotCard = ({
     }
   };
 
+  // Track the headline's actual rendered height so a long, wrapped headline
+  // can push the subheadline down instead of overlapping it.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [headlineHeightPercent, setHeadlineHeightPercent] = useState(0);
+  const handleHeadlineHeightChange = useCallback((heightPx: number) => {
+    const containerHeight = contentRef.current?.getBoundingClientRect().height ?? 0;
+    if (containerHeight > 0) {
+      setHeadlineHeightPercent((heightPx / containerHeight) * 100);
+    }
+  }, []);
+  const effectiveSubheadlineY = getEffectiveSubheadlineYPercent(
+    screenshot.headlineY,
+    headlineHeightPercent,
+    screenshot.subheadlineY,
+  );
+
   return (
     <div
       ref={isActive ? previewRef : undefined}
@@ -175,7 +195,7 @@ export const ScreenshotCard = ({
       )}
 
       {/* Content layer */}
-      <div className="absolute inset-0 select-none">
+      <div ref={contentRef} className="absolute inset-0 select-none">
         {/* Overlay images behind device */}
         {behindImages.map((image, index) => (
           <OverlayImage
@@ -202,7 +222,7 @@ export const ScreenshotCard = ({
           x={screenshot.headlineX}
           y={screenshot.headlineY}
           width={screenshot.headlineWidth}
-          fontSize={headlineFontSize / 3}
+          fontSize={headlineFontSize * textScale}
           color={screenshot.headlineTextColor}
           fontFamily={screenshot.headlineFontFamily}
           isSelected={
@@ -211,6 +231,7 @@ export const ScreenshotCard = ({
           }
           isInteractive={isActive}
           onMouseDown={(e) => onElementMouseDown(e, "headline", screenshot.id)}
+          onHeightChange={handleHeadlineHeightChange}
         />
 
         {/* Subheadline */}
@@ -219,9 +240,9 @@ export const ScreenshotCard = ({
             type="subheadline"
             content={screenshot.subheadline}
             x={screenshot.subheadlineX}
-            y={screenshot.subheadlineY}
+            y={effectiveSubheadlineY}
             width={screenshot.subheadlineWidth}
-            fontSize={subheadlineFontSize / 3}
+            fontSize={subheadlineFontSize * textScale}
             color={screenshot.subheadlineTextColor}
             fontFamily={screenshot.subheadlineFontFamily}
             isSelected={

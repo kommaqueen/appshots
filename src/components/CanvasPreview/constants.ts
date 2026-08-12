@@ -46,3 +46,9 @@ export const ZOOM_MIN = 25;
 export const ZOOM_MAX = 200;
 export const ZOOM_STEP = 25;
 export const ZOOM_DEFAULT = 100;
+
+/**
+ * Padding on a TextElement's root div. Subtracted back out when measuring
+ * rendered text height so the DOM and canvas render paths agree.
+ */
+export const TEXT_ELEMENT_PADDING_PX = 4;
