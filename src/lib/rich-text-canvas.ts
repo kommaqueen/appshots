@@ -10,6 +10,8 @@ import {
   RICH_TEXT_HIGHLIGHT_TOP_OFFSET_EM,
 } from "./rich-text-highlight";
 
+export type TextAlign = "left" | "center" | "right";
+
 export interface StyledSegment {
   text: string;
   bold: boolean;
@@ -17,6 +19,8 @@ export interface StyledSegment {
   underline: boolean;
   color: string;
   backgroundColor: string | null;
+  /** Alignment set in the editor; falls back to RenderOptions.textAlign */
+  align?: TextAlign;
 }
 
 export interface RenderOptions {
@@ -27,9 +31,19 @@ export interface RenderOptions {
   fontFamily: string;
   defaultColor: string;
   lineHeight: number;
-  textAlign: "left" | "center" | "right";
+  textAlign: TextAlign;
   fontWeight?: number;
 }
+
+/** Elements that start on their own line, e.g. the <div> Enter creates */
+const BLOCK_TAGS = new Set(["div", "p"]);
+
+const parseAlign = (element: HTMLElement): TextAlign | undefined => {
+  const value = element.style.textAlign || element.getAttribute("align");
+  return value === "left" || value === "center" || value === "right"
+    ? value
+    : undefined;
+};
 
 /**
  * Parse HTML string into styled segments
@@ -61,21 +75,40 @@ export function parseRichText(html: string, defaultColor: string): StyledSegment
     underline: boolean;
     color: string;
     backgroundColor: string | null;
+    align?: TextAlign;
   }
+
+  // Block boundaries break the line, unless we're already at the start of one
+  let atLineStart = true;
+  let needsBreak = false;
+
+  const pushSegment = (text: string, state: StyleState) => {
+    segments.push({
+      text,
+      bold: state.bold,
+      italic: state.italic,
+      underline: state.underline,
+      color: state.color,
+      backgroundColor: state.backgroundColor,
+      align: state.align,
+    });
+    atLineStart = text === "\n";
+  };
+
+  const flushBreak = (state: StyleState) => {
+    if (needsBreak) {
+      needsBreak = false;
+      pushSegment("\n", state);
+    }
+  };
 
   // Recursively walk the DOM tree
   function walkNode(node: Node, state: StyleState) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent || "";
       if (text) {
-        segments.push({
-          text,
-          bold: state.bold,
-          italic: state.italic,
-          underline: state.underline,
-          color: state.color,
-          backgroundColor: state.backgroundColor,
-        });
+        flushBreak(state);
+        pushSegment(text, state);
       }
       return;
     }
@@ -86,6 +119,9 @@ export function parseRichText(html: string, defaultColor: string): StyledSegment
       
       // Clone state for children
       const childState: StyleState = { ...state };
+      childState.align = parseAlign(element) ?? state.align;
+      const isBlock = BLOCK_TAGS.has(tagName);
+      if (isBlock && !atLineStart) needsBreak = true;
 
       // Update state based on tag
       switch (tagName) {
@@ -132,14 +168,8 @@ export function parseRichText(html: string, defaultColor: string): StyledSegment
           }
           break;
         case "br":
-          segments.push({
-            text: "\n",
-            bold: state.bold,
-            italic: state.italic,
-            underline: state.underline,
-            color: state.color,
-            backgroundColor: state.backgroundColor,
-          });
+          flushBreak(state);
+          pushSegment("\n", state);
           return;
       }
 
@@ -147,6 +177,8 @@ export function parseRichText(html: string, defaultColor: string): StyledSegment
       for (const child of Array.from(node.childNodes)) {
         walkNode(child, childState);
       }
+
+      if (isBlock && !atLineStart) needsBreak = true;
     }
   }
 
@@ -324,12 +356,12 @@ export function renderRichText(
       trimmedWidth -= lastWord.width;
     }
 
-    switch (textAlign) {
+    switch (line.words[0]?.segments[0]?.align ?? textAlign) {
       case "center":
         lineX = x - trimmedWidth / 2;
         break;
       case "right":
-        lineX = x - trimmedWidth;
+        lineX = x + maxWidth / 2 - trimmedWidth; // x is the box center
         break;
       default:
         lineX = x - maxWidth / 2; // left align from center point
@@ -420,6 +452,7 @@ export function renderRichText(
     for (const positionedSegment of positionedSegments) {
       const { segment, x, width } = positionedSegment;
 
+      ctx.font = buildFont(segment);
       ctx.fillStyle = segment.color;
       ctx.fillText(segment.text, x, currentY);
 

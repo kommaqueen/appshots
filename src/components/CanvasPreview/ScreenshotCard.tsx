@@ -5,7 +5,12 @@
  */
 
 import { useCallback, useRef, useState, type RefObject } from "react";
-import type { Screenshot, ExportSize, SelectedElement } from "../../types";
+import type {
+  Screenshot,
+  ElementType,
+  ExportSize,
+  SelectedElement,
+} from "../../types";
 import type { RenderableDevice } from "../../lib/device-overflow";
 import { RemoveButton } from "./RemoveButton";
 import { ReorderButtons } from "./ReorderButtons";
@@ -69,7 +74,7 @@ interface ScreenshotCardProps {
   /** Handler for element mouse down */
   onElementMouseDown: (
     e: React.MouseEvent,
-    type: "headline" | "subheadline" | "image" | "device",
+    type: ElementType,
     screenshotId: string,
     id?: string,
   ) => void;
@@ -291,6 +296,32 @@ export const ScreenshotCard = ({
             isInteractive={isActive}
             onMouseDown={(e) =>
               onElementMouseDown(e, "image", screenshot.id, image.id)
+            }
+          />
+        ))}
+
+        {/* Free text boxes */}
+        {screenshot.textBoxes.map((textBox, index) => (
+          <TextElement
+            key={textBox.id}
+            type="text"
+            content={textBox.content}
+            x={textBox.x}
+            y={textBox.y}
+            width={textBox.width}
+            fontSize={textBox.fontSize * textScale}
+            color={textBox.color}
+            fontFamily={textBox.fontFamily}
+            zIndex={Z_INDEX.textBox + index}
+            isSelected={isElementSelected(
+              isActive ? selectedElement : null,
+              "text",
+              screenshot.id,
+              textBox.id,
+            )}
+            isInteractive={isActive}
+            onMouseDown={(e) =>
+              onElementMouseDown(e, "text", screenshot.id, textBox.id)
             }
           />
         ))}

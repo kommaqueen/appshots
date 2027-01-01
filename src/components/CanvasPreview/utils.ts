@@ -123,6 +123,12 @@ export const resolveDraggedElementCenter = (
       return { x: screenshot.headlineX, y: screenshot.headlineY };
     case "subheadline":
       return { x: screenshot.subheadlineX, y: screenshot.subheadlineY };
+    case "text": {
+      const textBox = screenshot.textBoxes.find(
+        (box) => box.id === selectedElement.id,
+      );
+      return textBox ? { x: textBox.x, y: textBox.y } : null;
+    }
     case "image": {
       const image = screenshot.overlayImages.find(
         (img) => img.id === selectedElement.id,

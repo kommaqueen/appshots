@@ -62,7 +62,7 @@ export const STYLES = {
     "min-h-[80px] px-3 py-2 text-sm text-white outline-none [&:empty]:before:content-[attr(data-placeholder)] [&:empty]:before:text-gray-500 [&:empty]:before:pointer-events-none",
 
   /** Placeholder text */
-  placeholder: "absolute top-2 left-3 text-sm text-gray-500 pointer-events-none",
+  placeholder: "absolute top-2 inset-x-3 text-center text-sm text-gray-500 pointer-events-none",
 
   /** Tooltip wrapper */
   tooltipWrapper: "relative flex shrink-0 group",

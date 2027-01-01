@@ -39,6 +39,11 @@ A free, open-source tool to create stunning, high-converting screenshots for the
 - **Width control** — set how wide each text block spans
 - **Drag-to-reposition** — click and drag headlines or subheadlines anywhere on the canvas
 
+### 🔤 Text Boxes
+
+- **Unlimited free text boxes** — add text anywhere on a screenshot and drag it into place
+- **Independent styling** — each box has its own rich text, font, size, width, and color
+
 ### 🖼️ Overlay Images
 
 - **Unlimited overlay images** — upload badges, logos, arrows, or decorations

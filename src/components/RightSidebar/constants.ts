@@ -137,6 +137,8 @@ export const SLIDER_RANGES = {
   deviceRotation: { min: 0, max: 360 },
   headlineSize: { min: 32, max: 120 },
   subheadlineSize: { min: 20, max: 72 },
+  textBoxSize: { min: 16, max: 200 },
+  textBoxWidth: { min: 10, max: 120, step: 5 },
   textWidth: { min: 20, max: 120, step: 5 },
   shadowBlur: { min: 0, max: 100 },
   shadowOffset: { min: -50, max: 50 },

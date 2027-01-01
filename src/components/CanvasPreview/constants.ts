@@ -16,6 +16,8 @@ export const Z_INDEX = {
   text: 60,
   /** Overlay images in front of device */
   frontDevice: 100,
+  /** Free text boxes, above images so they can label badges */
+  textBox: 150,
   /** Center alignment guide lines, always above every other layer */
   guide: 200,
 } as const;

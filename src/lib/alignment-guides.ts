@@ -6,13 +6,14 @@ export type CenterAnchor = "center" | "start";
 
 /**
  * Overlay images are positioned by their center (translate(-50%, -50%)),
- * but headline/subheadline/device boxes are positioned by their top edge
+ * but headline/subheadline/text/device boxes are positioned by their top edge
  * (top: y%, no translateY) — so "vertically centered" means different math
- * per type. X is center-anchored for all four types.
+ * per type. X is center-anchored for all types.
  */
 export const Y_ANCHOR_BY_ELEMENT_TYPE: Record<SelectedElement["type"], CenterAnchor> = {
   headline: "start",
   subheadline: "start",
+  text: "start",
   image: "center",
   device: "start",
 };

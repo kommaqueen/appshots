@@ -53,7 +53,11 @@ export const EditorContent = ({
       onBlur={onBlur}
       className={STYLES.editor}
       data-placeholder={placeholder}
-      style={{ fontFamily: "Inter, system-ui, sans-serif" }}
+      // Centered like the canvas; otherwise "Align Left" is a no-op here
+      style={{
+        fontFamily: "Inter, system-ui, sans-serif",
+        textAlign: "center",
+      }}
     />
     {/* Fallback placeholder for browsers that don't support :empty */}
     {isEmpty && !editorRef.current?.innerHTML && (

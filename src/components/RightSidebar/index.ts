@@ -31,6 +31,7 @@ export { LayoutSection } from "./LayoutSection";
 export { ContentSection } from "./ContentSection";
 export { BackgroundSection } from "./BackgroundSection";
 export { LayersSection } from "./LayersSection";
+export { TextBoxesSection } from "./TextBoxesSection";
 
 // Sub-components
 export { SidebarSection } from "./SidebarSection";

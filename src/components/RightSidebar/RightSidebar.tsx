@@ -8,6 +8,7 @@
  * - Device layout controls (size, position, rotation, shadow)
  * - Text content editors (headline, subheadline) with per-field font/color
  * - Background settings (color, gradient)
+ * - Free text boxes
  * - Overlay image management
  */
 
@@ -21,6 +22,7 @@ import { LayoutSection } from "./LayoutSection";
 import { ContentSection } from "./ContentSection";
 import { BackgroundSection } from "./BackgroundSection";
 import { LayersSection } from "./LayersSection";
+import { TextBoxesSection } from "./TextBoxesSection";
 import { STYLES } from "./constants";
 
 /**
@@ -51,6 +53,9 @@ export const RightSidebar = () => {
     fileInputRef,
     handleFileUpload,
     removeDeviceImage,
+    addTextBox,
+    removeTextBox,
+    updateTextBox,
     overlayImageInputRef,
     addOverlayImage,
     selectedElement,
@@ -139,6 +144,19 @@ export const RightSidebar = () => {
             onRemoveImage={removeDeviceImage}
           />
         )}
+
+        <TextBoxesSection
+          screenshot={activeScreenshot}
+          selectedElement={selectedElement}
+          onSelectElement={setSelectedElement}
+          onAdd={addTextBox}
+          onRemove={removeTextBox}
+          onUpdate={updateTextBox}
+          onOpenFontPicker={setFontPickerTarget}
+          savedColors={activeProject.savedColors}
+          onSaveColor={addSavedColor}
+          onRemoveColor={removeSavedColor}
+        />
 
         <LayersSection
           screenshot={activeScreenshot}

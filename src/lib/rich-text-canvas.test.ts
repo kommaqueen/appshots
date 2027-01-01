@@ -35,7 +35,75 @@ describe("parseRichText", () => {
   });
 });
 
+describe("parseRichText line breaks and alignment", () => {
+  const text = (html: string) =>
+    parseRichText(html, "#fff")
+      .map((segment) => segment.text)
+      .join("");
+
+  it("breaks lines at the blocks the editor creates on Enter", () => {
+    expect(text("one<div>two</div><div>three</div>")).toBe("one\ntwo\nthree");
+    expect(text("<div>one</div>two")).toBe("one\ntwo");
+  });
+
+  it("keeps blank lines without doubling them", () => {
+    expect(text("one<div><br></div><div>two</div>")).toBe("one\n\ntwo");
+  });
+
+  it("adds no break around a single block", () => {
+    expect(text("<div>one</div>")).toBe("one");
+  });
+
+  it("reads per-line alignment", () => {
+    const segments = parseRichText(
+      '<div style="text-align: left">a</div><div align="right"><b>b</b></div>c',
+      "#fff",
+    ).filter((segment) => segment.text !== "\n");
+    expect(segments.map((segment) => segment.align)).toEqual([
+      "left",
+      "right",
+      undefined,
+    ]);
+  });
+});
+
 describe("renderRichText", () => {
+  it("draws each segment in its own font and aligns lines within the box", () => {
+    const drawn: Array<{ text: string; x: number; font: string }> = [];
+    const ctx = {
+      font: "",
+      measureText: (text: string) => ({ width: text.length * 10 }),
+      fillText: (text: string, x: number) =>
+        drawn.push({ text, x, font: ctx.font }),
+    } as unknown as CanvasRenderingContext2D;
+
+    renderRichText(
+      ctx,
+      parseRichText(
+        'a<b>b</b><div style="text-align: left">l</div><div style="text-align: right">r</div>',
+        "#fff",
+      ),
+      {
+        x: 100,
+        y: 0,
+        maxWidth: 200,
+        fontSize: 20,
+        fontFamily: "Inter",
+        defaultColor: "#fff",
+        lineHeight: 1,
+        textAlign: "center",
+        fontWeight: 400,
+      },
+    );
+
+    expect(drawn).toEqual([
+      { text: "a", x: 90, font: "normal 400 20px Inter" },
+      { text: "b", x: 100, font: "normal 700 20px Inter" },
+      { text: "l", x: 0, font: "normal 400 20px Inter" },
+      { text: "r", x: 190, font: "normal 400 20px Inter" },
+    ]);
+  });
+
   it("draws one rounded highlight run before highlighted text", () => {
     const calls: Array<{
       type: "roundRect" | "fill" | "fillText";

@@ -14,6 +14,9 @@ import type {
   ExportSize,
   Screenshot,
   ImageOverlay,
+  TextBox,
+  ElementType,
+  FontPickerTarget,
   ShadowConfig,
   Project,
   SelectedElement,
@@ -69,8 +72,8 @@ interface EditorContextType {
   canRedo: boolean;
 
   // State
-  fontPickerTarget: "headline" | "subheadline" | null;
-  setFontPickerTarget: (target: "headline" | "subheadline" | null) => void;
+  fontPickerTarget: FontPickerTarget | null;
+  setFontPickerTarget: (target: FontPickerTarget | null) => void;
   isStarModalOpen: boolean;
   setIsStarModalOpen: (open: boolean) => void;
   isLeftSidebarCollapsed: boolean;
@@ -121,12 +124,18 @@ interface EditorContextType {
   moveScreenshotRight: (id: string) => void;
   handleElementMouseDown: (
     e: React.MouseEvent,
-    type: "headline" | "subheadline" | "image" | "device",
+    type: ElementType,
     screenshotId: string,
     id?: string,
   ) => void;
   handleElementMouseMove: (e: MouseEvent) => void;
   handleElementMouseUp: () => void;
+  addTextBox: () => void;
+  removeTextBox: (textBoxId: string) => void;
+  updateTextBox: (
+    textBoxId: string,
+    updates: Partial<Omit<TextBox, "id">>,
+  ) => void;
   addOverlayImage: (file: File) => void;
   removeOverlayImage: (imageId: string) => void;
   updateOverlayImageSize: (imageId: string, widthPercent: number) => void;
@@ -198,6 +207,7 @@ const createDefaultScreenshot = (
     headlineFontFamily: "Inter",
     subheadlineFontFamily: "Inter",
     overlayImages: [],
+    textBoxes: [],
     devices: [defaultDevice],
     activeDeviceId: defaultDevice.id,
   };
@@ -232,6 +242,7 @@ const normalizeScreenshot = (
     ...baseScreenshot,
     ...rest,
     overlayImages: screenshot.overlayImages ?? [],
+    textBoxes: screenshot.textBoxes ?? [],
     devices: deviceInstances,
     activeDeviceId,
     subheadlineVisible: screenshot.subheadlineVisible ?? true,
@@ -319,9 +330,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
     projects.find((p) => p.id === activeProjectId) || projects[0];
 
   // Initialize state from persisted values or defaults
-  const [fontPickerTarget, setFontPickerTarget] = useState<
-    "headline" | "subheadline" | null
-  >(null);
+  const [fontPickerTarget, setFontPickerTarget] = useState<FontPickerTarget | null>(
+    null,
+  );
   const [isStarModalOpen, setIsStarModalOpen] = useState(false);
   const [flattenAlpha, setFlattenAlpha] = useState(true);
   const [isLeftSidebarCollapsed, setIsLeftSidebarCollapsed] = useState(
@@ -631,12 +642,13 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const undo = useCallback(() => {
+    // Read before clearing the pending edit, which this entry folds in
+    const entry = getEffectiveHistoryEntry(activeScreenshotId);
     const pending = historyDebounceRef.current;
     if (pending?.screenshotId === activeScreenshotId) {
       clearTimeout(pending.timeoutId);
       historyDebounceRef.current = null;
     }
-    const entry = getEffectiveHistoryEntry(activeScreenshotId);
     if (entry.undo.length === 0) return;
     const current = screenshots.find((s) => s.id === activeScreenshotId);
     if (!current) return;
@@ -723,6 +735,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       headlineFontFamily: activeScreenshot.headlineFontFamily,
       subheadlineFontFamily: activeScreenshot.subheadlineFontFamily,
       overlayImages: [],
+      textBoxes: [],
       devices: activeScreenshot.devices.map((device) =>
         cloneDeviceInstance(device, { id: generateId() }),
       ),
@@ -735,7 +748,7 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
 
   const handleElementMouseDown = (
     e: React.MouseEvent,
-    type: "headline" | "subheadline" | "image" | "device",
+    type: ElementType,
     screenshotId: string,
     id?: string,
   ) => {
@@ -791,6 +804,11 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         x: targetScreenshot.subheadlineX,
         y: targetScreenshot.subheadlineY,
       };
+    } else if (type === "text" && id) {
+      const textBox = targetScreenshot.textBoxes.find((box) => box.id === id);
+      if (textBox) {
+        dragStartElementPos.current = { x: textBox.x, y: textBox.y };
+      }
     } else if (type === "image" && id) {
       const image = targetScreenshot.overlayImages.find((img) => img.id === id);
       if (image) {
@@ -813,6 +831,17 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       updateScreenshotById(selectedElement.screenshotId, {
         subheadlineX: newX,
         subheadlineY: newY,
+      });
+    } else if (selectedElement.type === "text" && selectedElement.id) {
+      const targetScreenshot = screenshots.find(
+        (screenshot) => screenshot.id === selectedElement.screenshotId,
+      );
+      if (!targetScreenshot) return;
+
+      updateScreenshotById(selectedElement.screenshotId, {
+        textBoxes: targetScreenshot.textBoxes.map((box) =>
+          box.id === selectedElement.id ? { ...box, x: newX, y: newY } : box,
+        ),
       });
     } else if (selectedElement.type === "image" && selectedElement.id) {
       const targetScreenshot = screenshots.find(
@@ -896,6 +925,50 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
       window.removeEventListener("mouseup", handleElementMouseUp);
     };
   }, [isDragging, handleElementMouseMove, handleElementMouseUp]);
+
+  const addTextBox = () => {
+    const newTextBox: TextBox = {
+      id: generateId(),
+      content: "New text",
+      x: 50,
+      // Stagger new boxes so they don't land exactly on top of each other
+      y: 40 + (activeScreenshot.textBoxes.length % 6) * 6,
+      width: 60,
+      fontSize: 56,
+      fontFamily: activeScreenshot.headlineFontFamily,
+      color: activeScreenshot.headlineTextColor,
+    };
+    updateActiveScreenshot({
+      textBoxes: [...activeScreenshot.textBoxes, newTextBox],
+    });
+    setSelectedElement({
+      type: "text",
+      id: newTextBox.id,
+      screenshotId: activeScreenshot.id,
+    });
+  };
+
+  const removeTextBox = (textBoxId: string) => {
+    updateActiveScreenshot({
+      textBoxes: activeScreenshot.textBoxes.filter(
+        (box) => box.id !== textBoxId,
+      ),
+    });
+    if (selectedElement?.type === "text" && selectedElement.id === textBoxId) {
+      setSelectedElement(null);
+    }
+  };
+
+  const updateTextBox = (
+    textBoxId: string,
+    updates: Partial<Omit<TextBox, "id">>,
+  ) => {
+    updateActiveScreenshot({
+      textBoxes: activeScreenshot.textBoxes.map((box) =>
+        box.id === textBoxId ? { ...box, ...updates } : box,
+      ),
+    });
+  };
 
   const addOverlayImage = (file: File) => {
     const reader = new FileReader();
@@ -1318,6 +1391,9 @@ export const EditorProvider = ({ children }: { children: ReactNode }) => {
         handleElementMouseDown,
         handleElementMouseMove,
         handleElementMouseUp,
+        addTextBox,
+        removeTextBox,
+        updateTextBox,
         addOverlayImage,
         removeOverlayImage,
         updateOverlayImageSize,

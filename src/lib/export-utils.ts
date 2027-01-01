@@ -1386,6 +1386,22 @@ export const exportScreenshots = async ({
     // Draw overlay images in front of device
     await drawOverlayImages("front");
 
+    // Draw free text boxes on top. The preview insets text by 4px on each
+    // side, so offset the top edge by the same (scaled) amount.
+    for (const textBox of screenshot.textBoxes) {
+      drawRichText(ctx, textBox.content, {
+        x: canvas.width * (textBox.x / 100),
+        y: canvas.height * (textBox.y / 100) + paddingX / 2,
+        maxWidth: canvas.width * (textBox.width / 100) - paddingX,
+        fontSize: textBox.fontSize,
+        fontFamily: `'${textBox.fontFamily}', sans-serif`,
+        defaultColor: textBox.color,
+        lineHeight,
+        textAlign: "center",
+        fontWeight: 400,
+      });
+    }
+
     // Add to exported files
     const dataURL = flattenAlpha
       ? await canvasToOpaquePngDataURL(canvas)

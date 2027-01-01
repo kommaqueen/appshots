@@ -58,6 +58,23 @@ export type ImageOverlay = {
   shadow: ShadowConfig;
 };
 
+/** A free-floating text box that can be placed anywhere on a screenshot */
+export type TextBox = {
+  id: string;
+  /** Rich text HTML */
+  content: string;
+  /** Horizontal center, as a percentage of the screenshot width */
+  x: number;
+  /** Top edge, as a percentage of the screenshot height */
+  y: number;
+  /** Width, as a percentage of the screenshot width */
+  width: number;
+  /** Font size in export pixels */
+  fontSize: number;
+  fontFamily: string;
+  color: string;
+};
+
 export type DeviceStyle = "flat" | "3d";
 
 export type DeviceInstance = {
@@ -96,12 +113,26 @@ export type Screenshot = {
   headlineFontFamily: string;
   subheadlineFontFamily: string;
   overlayImages: ImageOverlay[];
+  textBoxes: TextBox[];
   devices: DeviceInstance[];
   activeDeviceId: string;
 };
 
+export type ElementType =
+  | "headline"
+  | "subheadline"
+  | "text"
+  | "image"
+  | "device";
+
+/** Which text the font picker applies to */
+export type FontPickerTarget =
+  | "headline"
+  | "subheadline"
+  | { textBoxId: string };
+
 export type SelectedElement = {
-  type: "headline" | "subheadline" | "image" | "device";
+  type: ElementType;
   screenshotId: string;
   id?: string;
 };

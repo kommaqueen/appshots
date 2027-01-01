@@ -62,6 +62,7 @@ describe("getRenderableDevicesForScreenshot", () => {
       headlineFontFamily: "Inter",
       subheadlineFontFamily: "Inter",
       overlayImages: [],
+      textBoxes: [],
       activeDeviceId: screenshot.devices[0].id,
       ...screenshot,
     }));

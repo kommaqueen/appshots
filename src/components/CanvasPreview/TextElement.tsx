@@ -1,7 +1,7 @@
 /**
  * TextElement Component
  *
- * Renders a draggable text element (headline or subheadline) with selection state.
+ * Renders a draggable text element (headline, subheadline, or free text box) with selection state.
  */
 
 import type React from "react";
@@ -12,7 +12,7 @@ import { normalizeRichTextHighlights } from "../../lib/rich-text-highlight";
 
 interface TextElementProps {
   /** Type of text element */
-  type: "headline" | "subheadline";
+  type: "headline" | "subheadline" | "text";
   /** HTML content to display */
   content: string;
   /** Horizontal position as percentage */
@@ -27,6 +27,8 @@ interface TextElementProps {
   color: string;
   /** Font family name */
   fontFamily: string;
+  /** Stacking order (defaults to the headline/subheadline layer) */
+  zIndex?: number;
   /** Whether this element is selected */
   isSelected: boolean;
   /** Whether mouse interactions are enabled */
@@ -37,8 +39,15 @@ interface TextElementProps {
   onHeightChange?: (heightPx: number) => void;
 }
 
+/** Free text boxes start at normal weight so the Bold button is meaningful */
+const FONT_WEIGHT_CLASS = {
+  headline: "font-bold",
+  subheadline: "font-semibold",
+  text: "font-normal",
+} as const;
+
 /**
- * TextElement - Draggable text component for headlines and subheadlines
+ * TextElement - Draggable text component for headlines, subheadlines, and text boxes
  *
  * Renders styled text that can be dragged to reposition.
  * Supports HTML content for rich text formatting.
@@ -69,12 +78,12 @@ export const TextElement = ({
   fontSize,
   color,
   fontFamily,
+  zIndex = Z_INDEX.text,
   isSelected,
   isInteractive,
   onMouseDown,
   onHeightChange,
 }: TextElementProps) => {
-  const isHeadline = type === "headline";
   const normalizedContent = normalizeRichTextHighlights(content);
   const elementRef = useRef<HTMLDivElement>(null);
 
@@ -101,7 +110,7 @@ export const TextElement = ({
       ref={elementRef}
       data-draggable-element={type}
       className={`absolute cursor-move text-center select-none whitespace-pre-wrap overflow-hidden ${
-        isHeadline ? "font-bold" : "font-semibold"
+        FONT_WEIGHT_CLASS[type]
       }`}
       style={{
         left: `${x}%`,
@@ -115,7 +124,7 @@ export const TextElement = ({
         fontFamily: `'${fontFamily}', sans-serif`,
         wordWrap: "break-word",
         overflowWrap: "break-word",
-        zIndex: Z_INDEX.text,
+        zIndex,
         padding: `${TEXT_ELEMENT_PADDING_PX}px`,
         borderRadius: "4px",
         ...getTextSelectionStyles(isSelected),

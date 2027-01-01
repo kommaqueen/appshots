@@ -16,9 +16,19 @@ export const EditorLayout = () => {
     setIsStarModalOpen,
     activeScreenshot,
     updateActiveScreenshot,
+    updateTextBox,
   } = useEditor();
 
   const [showBanner, setShowBanner] = useState(true);
+
+  const fontPickerFontFamily =
+    fontPickerTarget === "headline"
+      ? activeScreenshot.headlineFontFamily
+      : fontPickerTarget === "subheadline"
+        ? activeScreenshot.subheadlineFontFamily
+        : (activeScreenshot.textBoxes.find(
+            (box) => box.id === fontPickerTarget?.textBoxId,
+          )?.fontFamily ?? "");
 
   return (
     <div className="flex flex-col h-screen bg-[#0a0a0a] text-white overflow-hidden">
@@ -51,16 +61,14 @@ export const EditorLayout = () => {
         <FontPicker
           isOpen={fontPickerTarget !== null}
           onClose={() => setFontPickerTarget(null)}
-          selectedFontFamily={
-            fontPickerTarget === "headline"
-              ? activeScreenshot.headlineFontFamily
-              : activeScreenshot.subheadlineFontFamily
-          }
+          selectedFontFamily={fontPickerFontFamily}
           onSelect={(fontFamily: string) => {
             if (fontPickerTarget === "headline") {
               updateActiveScreenshot({ headlineFontFamily: fontFamily });
             } else if (fontPickerTarget === "subheadline") {
               updateActiveScreenshot({ subheadlineFontFamily: fontFamily });
+            } else if (fontPickerTarget) {
+              updateTextBox(fontPickerTarget.textBoxId, { fontFamily });
             }
           }}
         />
